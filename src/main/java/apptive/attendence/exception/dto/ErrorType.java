@@ -5,4 +5,5 @@ public enum ErrorType {
     SCHEDULE_NOT_FOUND,
     PENALTY_NOT_FOUND,
     PENALTY_RULE_NOT_FOUND,
+    ATTENDENCE_NOT_FOUND,
 }

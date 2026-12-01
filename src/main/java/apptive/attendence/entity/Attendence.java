@@ -33,4 +33,8 @@ public class Attendence {
     private String absentReason;
 
     private String evidenceURL;
+
+    public void setEvidenceURL(String evidenceURL) {
+        this.evidenceURL = evidenceURL;
+    }
 }
