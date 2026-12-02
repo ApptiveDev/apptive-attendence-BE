@@ -1,18 +1,30 @@
 package apptive.attendence.service;
 
+import apptive.attendence.dto.request.CodeDTO;
 import apptive.attendence.dto.request.NotAttendenceRequestDTO;
 import apptive.attendence.dto.response.AttendenceResponseDTO;
+import apptive.attendence.dto.response.PresignedURLDTO;
 import apptive.attendence.entity.*;
 import apptive.attendence.exception.AttendenceNotFoundException;
 import apptive.attendence.exception.ScheduleNotFoundException;
 import apptive.attendence.exception.UserNotFoundException;
 import apptive.attendence.repository.AttendenceRepository;
+import apptive.attendence.repository.CodeRepository;
 import apptive.attendence.repository.ScheduleRepository;
 import apptive.attendence.repository.UsersRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
+import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest;
 
+import java.net.URL;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,8 +37,30 @@ public class AttendService {
     private final AttendenceRepository attendenceRepository;
     private final ScheduleRepository scheduleRepository;
     private final UsersRepository usersRepository;
+    private final CodeRepository codeRepository;
 
-    public String uploadAbsentProveDocument(Long absentId, MultipartFile file) {
+    private final S3Presigner r2Presigner;
+
+    @Value("${R2_BUCKET_NAME}")
+    private String bucketName;
+
+    private final Integer duration = 3600;
+
+    public String checkCode(CodeDTO codeDTO) {
+        Code lastCode = codeRepository.findTopByOrderByCreatedAtDesc();
+
+        LocalDateTime expire = lastCode.getCreatedAt().plusSeconds(duration);
+
+        if (LocalDateTime.now().isAfter(expire)) {
+            return "이미 만료된 코드입니다";
+        } else if(codeDTO.code().equals(lastCode.getCode())) {
+            return "제시된 코드와 다릅니다";
+        } else {
+            return "출석에 성공하였습니다";
+        }
+    }
+
+    public PresignedURLDTO uploadAbsentProveDocument(Long absentId, MultipartFile file) {
         Attendence attendence = attendenceRepository.findById(absentId);
 
         if (attendence == null) {
@@ -34,10 +68,27 @@ public class AttendService {
         }
 
         // Presigned URL로 저장 전 임시 처리
-        String fileKey = UUID.randomUUID().toString();
-        attendence.setEvidenceURL(fileKey);
+        URL presignedURL = generatePresignedURL(attendence.getId(), file.getName());
+        attendence.setEvidenceURL(presignedURL.toString());
         attendenceRepository.save(attendence);
-        return fileKey;
+
+        return new PresignedURLDTO(presignedURL.toString());
+    }
+
+    public URL generatePresignedURL(Long attendenceId, String fileName) {
+        String key = "document/"+attendenceId+"/"+UUID.randomUUID()+"/"+fileName;
+
+        PutObjectRequest objectRequest = PutObjectRequest.builder()
+                .bucket(bucketName)
+                .key(key)
+                .build();
+
+        PutObjectPresignRequest presignRequest = PutObjectPresignRequest.builder()
+                .signatureDuration(Duration.ofSeconds(duration))
+                .putObjectRequest(objectRequest)
+                .build();
+
+        return r2Presigner.presignPutObject(presignRequest).url();
     }
 
     public String uploadNotAttendenceReason(NotAttendenceRequestDTO notAttendenceRequestDTO) {

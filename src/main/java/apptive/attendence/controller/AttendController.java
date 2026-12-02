@@ -3,6 +3,7 @@ package apptive.attendence.controller;
 import apptive.attendence.dto.request.CodeDTO;
 import apptive.attendence.dto.request.NotAttendenceRequestDTO;
 import apptive.attendence.dto.response.AttendenceResponseDTO;
+import apptive.attendence.dto.response.PresignedURLDTO;
 import apptive.attendence.service.AttendService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,19 +20,15 @@ public class AttendController {
     private final AttendService attendService;
 
     @PostMapping("/check")
-    public String checkAttendance(@RequestBody CodeDTO code) {
-
+    public ResponseEntity<String> checkAttendance(@RequestBody CodeDTO code) {
+        String answer = attendService.checkCode(code);
+        return ResponseEntity.ok(answer);
     }
 
     @PatchMapping("/absent/{absentId}/document")
-    public ResponseEntity<String> absentProve(@PathVariable Long absentId, @RequestParam("file") MultipartFile file) {
-        String presignedURL = attendService.uploadAbsentProveDocument(absentId, file);
+    public ResponseEntity<PresignedURLDTO> absentProve(@PathVariable Long absentId, @RequestParam("file") MultipartFile file) {
+        PresignedURLDTO presignedURL = attendService.uploadAbsentProveDocument(absentId, file);
         return ResponseEntity.ok(presignedURL);
-    }
-
-    @GetMapping("/absent/{absentId}/document")
-    public String getProveDocument(@PathVariable Long absentId) {
-
     }
 
     @PostMapping("/absent/reason")

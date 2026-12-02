@@ -9,6 +9,7 @@ services:
     env_file: .env
     depends_on:
       - db
+      - redis
   db:
     image: postgres:17
     restart: always
@@ -20,6 +21,14 @@ services:
       POSTGRES_USER: attendence_user
       POSTGRES_DB: attendence
       POSTGRES_PASSWORD: attendence_pass
+  redis:
+    image: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./db/redis/data:/data
+      - ./db/redis/conf:/usr/local/etc/redis/redis.conf
 
 volumes:
   db:
