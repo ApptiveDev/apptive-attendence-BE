@@ -1,10 +1,10 @@
 package apptive.attendence.entity;
 
-import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
 import org.springframework.data.redis.core.RedisHash;
 
 import java.time.LocalDateTime;
@@ -15,8 +15,12 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @RedisHash
 public class Code {
+    // 출석 코드는 항상 하나만 유효하므로 고정 id로 덮어쓴다
+    public static final String CURRENT_ID = "current";
+
     @Id
-    private Long id;
+    @Builder.Default
+    private String id = CURRENT_ID;
 
     private String code;
 

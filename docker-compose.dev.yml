@@ -7,6 +7,11 @@ services:
     ports:
       - "8080:8080"
     env_file: .env
+    # 컨테이너 안에서 localhost는 자기 자신이므로 compose 서비스 이름으로 접속한다
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/attendence
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
     depends_on:
       - db
       - redis

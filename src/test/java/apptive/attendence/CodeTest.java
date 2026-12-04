@@ -37,4 +37,16 @@ public class CodeTest {
         Assertions.assertNotNull(res);
         Assertions.assertEquals("출석에 성공하였습니다", res);
     }
+
+    @Test
+    public void test3() {
+        String code = adminAttendService.createCode();
+
+        CodeDTO codeDTO = new CodeDTO("1111");
+
+        String res = attendService.checkCode(codeDTO);
+
+        Assertions.assertNotNull(res);
+        Assertions.assertEquals("제시된 코드와 다릅니다", res);
+    }
 }

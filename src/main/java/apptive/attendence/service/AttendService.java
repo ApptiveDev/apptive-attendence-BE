@@ -44,16 +44,21 @@ public class AttendService {
     @Value("${R2_BUCKET_NAME}")
     private String bucketName;
 
-    private final Integer duration = 3600;
+    private final Integer presignedUrlDuration = 3600;
 
     public String checkCode(CodeDTO codeDTO) {
-        Code lastCode = codeRepository.findTopByOrderByCreatedAtDesc();
+        Code lastCode = codeRepository.findById(Code.CURRENT_ID).orElse(null);
 
-        LocalDateTime expire = lastCode.getCreatedAt().plusSeconds(duration);
+        // 아직 코드가 생성된 적이 없는 경우
+        if (lastCode == null) {
+            return "생성된 출석 코드가 없습니다";
+        }
+
+        LocalDateTime expire = lastCode.getCreatedAt().plusSeconds(lastCode.getDuration());
 
         if (LocalDateTime.now().isAfter(expire)) {
             return "이미 만료된 코드입니다";
-        } else if(codeDTO.code().equals(lastCode.getCode())) {
+        } else if (!lastCode.getCode().equals(codeDTO.code())) {
             return "제시된 코드와 다릅니다";
         } else {
             return "출석에 성공하였습니다";
@@ -84,7 +89,7 @@ public class AttendService {
                 .build();
 
         PutObjectPresignRequest presignRequest = PutObjectPresignRequest.builder()
-                .signatureDuration(Duration.ofSeconds(duration))
+                .signatureDuration(Duration.ofSeconds(presignedUrlDuration))
                 .putObjectRequest(objectRequest)
                 .build();
 
