@@ -1,5 +1,6 @@
 package apptive.attendence.controller;
 
+import apptive.attendence.dto.request.AbsentDocumentRequestDTO;
 import apptive.attendence.dto.request.CodeDTO;
 import apptive.attendence.dto.request.NotAttendenceRequestDTO;
 import apptive.attendence.dto.response.AttendenceResponseDTO;
@@ -8,7 +9,6 @@ import apptive.attendence.service.AttendService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -26,8 +26,14 @@ public class AttendController {
     }
 
     @PatchMapping("/absent/{absentId}/document")
-    public ResponseEntity<PresignedURLDTO> absentProve(@PathVariable Long absentId, @RequestParam("file") MultipartFile file) {
-        PresignedURLDTO presignedURL = attendService.uploadAbsentProveDocument(absentId, file);
+    public ResponseEntity<PresignedURLDTO> absentProve(@PathVariable Long absentId, @RequestBody AbsentDocumentRequestDTO request) {
+        PresignedURLDTO presignedURL = attendService.uploadAbsentProveDocument(absentId, request);
+        return ResponseEntity.ok(presignedURL);
+    }
+
+    @GetMapping("/absent/{absentId}/document")
+    public ResponseEntity<PresignedURLDTO> getAbsentProve(@PathVariable Long absentId) {
+        PresignedURLDTO presignedURL = attendService.getAbsentProveDocument(absentId);
         return ResponseEntity.ok(presignedURL);
     }
 

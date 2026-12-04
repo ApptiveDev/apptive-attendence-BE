@@ -1,5 +1,6 @@
 package apptive.attendence.service;
 
+import apptive.attendence.dto.request.AbsentDocumentRequestDTO;
 import apptive.attendence.dto.request.CodeDTO;
 import apptive.attendence.dto.request.NotAttendenceRequestDTO;
 import apptive.attendence.dto.response.AttendenceResponseDTO;
@@ -15,8 +16,6 @@ import apptive.attendence.repository.UsersRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
@@ -65,27 +64,50 @@ public class AttendService {
         }
     }
 
-    public PresignedURLDTO uploadAbsentProveDocument(Long absentId, MultipartFile file) {
+    public PresignedURLDTO uploadAbsentProveDocument(Long absentId, AbsentDocumentRequestDTO request) {
         Attendence attendence = attendenceRepository.findById(absentId);
 
         if (attendence == null) {
             throw new AttendenceNotFoundException();
         }
 
-        // Presigned URL로 저장 전 임시 처리
-        URL presignedURL = generatePresignedURL(attendence.getId(), file.getName());
-        attendence.setEvidenceURL(presignedURL.toString());
+        String key = createObjectKey(attendence.getId(), request.fileName());
+        URL presignedURL = generatePutPresignedURL(key, request.contentType());
+
+        attendence.setEvidenceKey(key);
         attendenceRepository.save(attendence);
 
         return new PresignedURLDTO(presignedURL.toString());
     }
 
-    public URL generatePresignedURL(Long attendenceId, String fileName) {
-        String key = "document/"+attendenceId+"/"+UUID.randomUUID()+"/"+fileName;
+    public PresignedURLDTO getAbsentProveDocument(Long absentId) {
+        Attendence attendence = attendenceRepository.findById(absentId);
 
+        if (attendence == null) {
+            throw new AttendenceNotFoundException();
+        }
+
+        if (attendence.getEvidenceKey() == null) {
+            throw new AttendenceNotFoundException();
+        }
+
+        URL presignedURL = generateGetPresignedURL(attendence.getEvidenceKey());
+        return new PresignedURLDTO(presignedURL.toString());
+    }
+
+    private String createObjectKey(Long attendenceId, String fileName) {
+        String extension = "";
+        if (fileName != null && fileName.lastIndexOf('.') != -1) {
+            extension = fileName.substring(fileName.lastIndexOf('.')).toLowerCase();
+        }
+        return "document/" + attendenceId + "/" + UUID.randomUUID() + extension;
+    }
+
+    private URL generatePutPresignedURL(String key, String contentType) {
         PutObjectRequest objectRequest = PutObjectRequest.builder()
                 .bucket(bucketName)
                 .key(key)
+                .contentType(contentType)
                 .build();
 
         PutObjectPresignRequest presignRequest = PutObjectPresignRequest.builder()
@@ -94,6 +116,20 @@ public class AttendService {
                 .build();
 
         return r2Presigner.presignPutObject(presignRequest).url();
+    }
+
+    private URL generateGetPresignedURL(String key) {
+        GetObjectRequest objectRequest = GetObjectRequest.builder()
+                .bucket(bucketName)
+                .key(key)
+                .build();
+
+        GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
+                .signatureDuration(Duration.ofSeconds(presignedUrlDuration))
+                .getObjectRequest(objectRequest)
+                .build();
+
+        return r2Presigner.presignGetObject(presignRequest).url();
     }
 
     public String uploadNotAttendenceReason(NotAttendenceRequestDTO notAttendenceRequestDTO) {

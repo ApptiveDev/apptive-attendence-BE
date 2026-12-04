@@ -32,9 +32,9 @@ public class Attendence {
 
     private String absentReason;
 
-    private String evidenceURL;
+    private String evidenceKey;
 
-    public void setEvidenceURL(String evidenceURL) {
-        this.evidenceURL = evidenceURL;
+    public void setEvidenceKey(String evidenceKey) {
+        this.evidenceKey = evidenceKey;
     }
 }
