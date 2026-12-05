@@ -8,7 +8,9 @@ import org.springframework.data.repository.CrudRepository;
 import java.util.List;
 
 public interface AttendenceRepository extends JpaRepository<Attendence, Integer> {
+    public Attendence findById(Long id);
     public Attendence findByUsersIdAndScheduleId(Long usersId, Long scheduleId);
     public List<Attendence> findByScheduleId(Long scheduleId);
+    public List<Attendence> findByUsersId(Long userId);
     public long countByUsersId(Long usersId);
 }

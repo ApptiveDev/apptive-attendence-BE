@@ -45,4 +45,13 @@ public class ExceptionsHandler {
                 "벌점 부여 규정을 찾을 수 없습니다"
         );
     }
+
+    @ExceptionHandler
+    public ErrorResult handleException(AttendenceNotFoundException ex) {
+        return new ErrorResult(
+                ErrorType.ATTENDENCE_NOT_FOUND,
+                404,
+                "출석 데이터가 존재하지 않습니다"
+        );
+    }
 }
