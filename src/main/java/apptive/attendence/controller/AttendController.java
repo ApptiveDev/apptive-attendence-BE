@@ -5,9 +5,11 @@ import apptive.attendence.dto.request.CodeDTO;
 import apptive.attendence.dto.request.NotAttendenceRequestDTO;
 import apptive.attendence.dto.response.AttendenceResponseDTO;
 import apptive.attendence.dto.response.PresignedURLDTO;
+import apptive.attendence.security.UserInfoDetail;
 import apptive.attendence.service.AttendService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,9 +21,10 @@ public class AttendController {
 
     private final AttendService attendService;
 
-    @PostMapping("/check")
-    public ResponseEntity<String> checkAttendance(@RequestBody CodeDTO code) {
-        String answer = attendService.checkCode(code);
+    @PostMapping("/{scheduleId}/check")
+    public ResponseEntity<String> checkAttendance(@RequestBody CodeDTO code, Long scheduleId, @AuthenticationPrincipal UserInfoDetail user) {
+        String userEmail = user.getUsername();
+        String answer = attendService.checkCode(code, scheduleId, userEmail);
         return ResponseEntity.ok(answer);
     }
 

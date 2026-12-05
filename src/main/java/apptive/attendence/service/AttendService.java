@@ -45,7 +45,8 @@ public class AttendService {
 
     private final Integer presignedUrlDuration = 3600;
 
-    public String checkCode(CodeDTO codeDTO) {
+    public String checkCode(CodeDTO codeDTO, Long scheduleId, String userEmail) {
+        Users user = usersRepository.findByEmail(userEmail).orElseThrow(UserNotFoundException::new);
         Code lastCode = codeRepository.findById(Code.CURRENT_ID).orElse(null);
 
         // 아직 코드가 생성된 적이 없는 경우
@@ -60,6 +61,17 @@ public class AttendService {
         } else if (!lastCode.getCode().equals(codeDTO.code())) {
             return "제시된 코드와 다릅니다";
         } else {
+            Schedule schedule = scheduleRepository.findById(scheduleId).orElseThrow(
+                    ScheduleNotFoundException::new
+            );
+
+            Attendence attendence = Attendence.builder()
+                    .users(user)
+                    .schedule(schedule)
+                    .attendence(true)
+                    .build();
+
+            attendenceRepository.save(attendence);
             return "출석에 성공하였습니다";
         }
     }
