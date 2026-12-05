@@ -159,7 +159,9 @@ public class AttendService {
         return "사유 제출 확인";
     }
 
-    public List<AttendenceResponseDTO> AttendenceList(Long userId) {
+    public List<AttendenceResponseDTO> AttendenceList(String userEmail) {
+        Users user = usersRepository.findByEmail(userEmail).orElseThrow(UserNotFoundException::new);
+        Long userId = user.getId();
         List<Attendence> attendences = attendenceRepository.findByUsersId(userId);
         List<AttendenceResponseDTO> attendenceResponseDTOS = new ArrayList<>();
 

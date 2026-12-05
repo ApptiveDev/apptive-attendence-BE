@@ -34,8 +34,8 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public ProfileResponseDTO getProfile(Long userId) {
-        Users user = usersRepository.findById(userId).orElse(null);
+    public ProfileResponseDTO getProfile(String userEmail) {
+        Users user = usersRepository.findByEmail(userEmail).orElse(null);
         if (user == null) {
             throw new UserNotFoundException();
         }
@@ -44,8 +44,8 @@ public class UserService {
     }
 
     @Transactional
-    public ProfileResponseDTO updateProfile(Long userId, UserRequestDTO userRequestDTO) {
-        Users user = usersRepository.findById(userId).orElse(null);
+    public ProfileResponseDTO updateProfile(String userEmail, UserRequestDTO userRequestDTO) {
+        Users user = usersRepository.findByEmail(userEmail).orElse(null);
 
         if (user == null) {
             throw new UserNotFoundException();

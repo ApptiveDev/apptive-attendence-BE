@@ -46,9 +46,10 @@ public class AttendController {
         return ResponseEntity.ok(result);
     }
 
-    @GetMapping("/{userId}/attendence")
-    public ResponseEntity<List<AttendenceResponseDTO>> getAttendance(@PathVariable Long userId) {
-        List<AttendenceResponseDTO> responseDTOS = attendService.AttendenceList(userId);
+    @GetMapping("/attendence")
+    public ResponseEntity<List<AttendenceResponseDTO>> getAttendance(@AuthenticationPrincipal UserInfoDetail user) {
+        String userEmail = user.getUsername();
+        List<AttendenceResponseDTO> responseDTOS = attendService.AttendenceList(userEmail);
         return ResponseEntity.ok(responseDTOS);
     }
 }

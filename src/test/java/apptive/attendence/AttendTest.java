@@ -43,6 +43,7 @@ public class AttendTest {
     private AttendService attendService;
 
     private long userId;
+    private String userEmail;
     private long scheduleId;
     private long documentRequestId;
 
@@ -58,6 +59,7 @@ public class AttendTest {
 
         usersRepository.save(user);
         userId = user.getId();
+        userEmail = user.getEmail();
 
         Schedule schedule = Schedule.builder()
                 .title("기존 일정")
@@ -128,7 +130,7 @@ public class AttendTest {
 
     @Test
     public void attendList() {
-        List<AttendenceResponseDTO> responses = attendService.AttendenceList(userId);
+        List<AttendenceResponseDTO> responses = attendService.AttendenceList(userEmail);
 
         Assertions.assertNotNull(responses);
         Assertions.assertEquals(3, responses.size());

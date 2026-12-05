@@ -27,7 +27,7 @@ public class AuthTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    private Long userId;
+    private String userEmail;
 
     @BeforeEach
     public void setUp() {
@@ -42,7 +42,7 @@ public class AuthTest {
                 .generation(28)
                 .build();
         usersRepository.save(user);
-        userId = user.getId();
+        userEmail = user.getEmail();
     }
 
     @Test
@@ -66,7 +66,7 @@ public class AuthTest {
 
     @Test
     public void getProfileTest() {
-        ProfileResponseDTO profile = userService.getProfile(userId);
+        ProfileResponseDTO profile = userService.getProfile(userEmail);
         Assertions.assertNotNull(profile);
     }
 
@@ -83,7 +83,7 @@ public class AuthTest {
                 null,
                 "웹서비스 1팀"
         );
-        ProfileResponseDTO newProfile = userService.updateProfile(userId, requestDTO);
+        ProfileResponseDTO newProfile = userService.updateProfile(userEmail, requestDTO);
 
         Assertions.assertEquals("AI컴퓨터공학부",newProfile.department());
     }
