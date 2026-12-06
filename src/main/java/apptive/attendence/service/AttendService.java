@@ -71,7 +71,7 @@ public class AttendService {
             Attendence attendence = Attendence.builder()
                     .users(user)
                     .schedule(schedule)
-                    .attendence(true)
+                    .attendence(AttendStatus.PRESENT)
                     .build();
 
             attendenceRepository.save(attendence);
@@ -155,7 +155,7 @@ public class AttendService {
                 .absentReason(notAttendenceRequestDTO.reason())
                 .users(user)
                 .schedule(schedule)
-                .attendence(false)
+                .attendence(AttendStatus.PERMITTED_ABSENT)
                 .build();
 
         attendenceRepository.save(attendence);
@@ -170,13 +170,12 @@ public class AttendService {
 
         for (Attendence attendence : attendences) {
             Schedule schedule = attendence.getSchedule();
-            String reason = attendence.getAbsentReason();
             Integer penalty = 0;
 
-            if (reason == null) {
-                penalty = schedule.getNonPermissionPenalty();
-            } else {
+            if (attendence.getAttendence() == AttendStatus.PERMITTED_ABSENT) {
                 penalty = schedule.getPermissionPenalty();
+            } else if (attendence.getAttendence() == AttendStatus.NON_PERMITTED_ABSENT) {
+                penalty = schedule.getNonPermissionPenalty();
             }
 
             attendenceResponseDTOS.add(
@@ -210,7 +209,7 @@ public class AttendService {
             absents.add(Attendence.builder()
                     .users(user)
                     .schedule(schedule)
-                    .attendence(false)
+                    .attendence(AttendStatus.NON_PERMITTED_ABSENT)
                     .build());
         }
 

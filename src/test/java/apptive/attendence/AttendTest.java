@@ -4,6 +4,7 @@ import apptive.attendence.dto.request.AbsentDocumentRequestDTO;
 import apptive.attendence.dto.request.NotAttendenceRequestDTO;
 import apptive.attendence.dto.response.AttendenceResponseDTO;
 import apptive.attendence.dto.response.PresignedURLDTO;
+import apptive.attendence.entity.AttendStatus;
 import apptive.attendence.entity.Attendence;
 import apptive.attendence.entity.Roles;
 import apptive.attendence.entity.Schedule;
@@ -96,19 +97,19 @@ public class AttendTest {
         attendenceRepository.save(Attendence.builder()
                 .users(user)
                 .schedule(schedule)
-                .attendence(true)
+                .attendence(AttendStatus.PRESENT)
                 .build());
 
         attendenceRepository.save(Attendence.builder()
                 .users(user)
                 .schedule(schedule2)
-                .attendence(false)
+                .attendence(AttendStatus.NON_PERMITTED_ABSENT)
                 .build());
 
         attendenceRepository.save(Attendence.builder()
                 .users(user)
                 .schedule(schedule3)
-                .attendence(false)
+                .attendence(AttendStatus.PERMITTED_ABSENT)
                 .absentReason("병원")
                 .build());
 

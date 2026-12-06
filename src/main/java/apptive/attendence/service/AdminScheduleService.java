@@ -4,6 +4,7 @@ import apptive.attendence.dto.request.ScheduleRequestDTO;
 import apptive.attendence.dto.response.ScheduleResponseDTO;
 import apptive.attendence.dto.response.SimpleUserDTO;
 import apptive.attendence.dto.response.TotalUserDTO;
+import apptive.attendence.entity.AttendStatus;
 import apptive.attendence.entity.Attendence;
 import apptive.attendence.entity.Schedule;
 import apptive.attendence.entity.Users;
@@ -76,7 +77,7 @@ public class AdminScheduleService {
             );
 
             Attendence current = attendenceRepository.findByUsersIdAndScheduleId(userId, scheduleId);
-            if (attendenceRepository.countByUsersId(userId) > 0 && current.getAttendence()) {
+            if (attendenceRepository.countByUsersId(userId) > 0 && current.getAttendence() == AttendStatus.PRESENT) {
                 attendees.add(simpleUserDTO);
             } else {
                 nonAttendees.add(simpleUserDTO);
