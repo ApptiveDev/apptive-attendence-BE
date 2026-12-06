@@ -10,6 +10,7 @@ import apptive.attendence.entity.Users;
 import apptive.attendence.repository.AttendenceRepository;
 import apptive.attendence.repository.ScheduleRepository;
 import apptive.attendence.repository.UsersRepository;
+import apptive.attendence.scheduler.CheckAttendenceScheduler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -27,6 +28,7 @@ public class AdminScheduleService {
     private final UsersRepository usersRepository;
     private final ScheduleRepository scheduleRepository;
     private final AttendenceRepository attendenceRepository;
+    private final CheckAttendenceScheduler checkAttendenceScheduler;
 
     @Transactional
     public ScheduleResponseDTO save(ScheduleRequestDTO scheduleRequestDTO) {
@@ -39,6 +41,7 @@ public class AdminScheduleService {
                         .nonPermissionPenalty(scheduleRequestDTO.nonPermissionPenalty())
                         .build();
         scheduleRepository.save(schedule);
+        checkAttendenceScheduler.register(schedule);
         return ScheduleResponseDTO.from(schedule);
     }
 
@@ -48,12 +51,14 @@ public class AdminScheduleService {
 
         oldSchedule.updateScheduleInfo(scheduleRequestDTO);
         scheduleRepository.save(oldSchedule);
+        checkAttendenceScheduler.register(oldSchedule);
         return ScheduleResponseDTO.from(oldSchedule);
     }
 
     @Transactional
     public void deleteSchedule(Long id) {
         scheduleRepository.deleteById(id);
+        checkAttendenceScheduler.cancel(id);
     }
 
     @Transactional(readOnly = true)
