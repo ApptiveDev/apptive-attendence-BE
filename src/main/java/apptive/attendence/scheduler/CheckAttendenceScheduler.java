@@ -59,4 +59,9 @@ public class CheckAttendenceScheduler {
             task.cancel(false);
         }
     }
+
+    public boolean isRegistered(Long scheduleId) {
+        ScheduledFuture<?> task = tasks.get(scheduleId);
+        return task != null && !task.isDone();
+    }
 }
