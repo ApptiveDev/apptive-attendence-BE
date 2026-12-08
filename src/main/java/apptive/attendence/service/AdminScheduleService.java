@@ -4,12 +4,14 @@ import apptive.attendence.dto.request.ScheduleRequestDTO;
 import apptive.attendence.dto.response.ScheduleResponseDTO;
 import apptive.attendence.dto.response.SimpleUserDTO;
 import apptive.attendence.dto.response.TotalUserDTO;
+import apptive.attendence.entity.AttendStatus;
 import apptive.attendence.entity.Attendence;
 import apptive.attendence.entity.Schedule;
 import apptive.attendence.entity.Users;
 import apptive.attendence.repository.AttendenceRepository;
 import apptive.attendence.repository.ScheduleRepository;
 import apptive.attendence.repository.UsersRepository;
+import apptive.attendence.scheduler.CheckAttendenceScheduler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -27,6 +29,7 @@ public class AdminScheduleService {
     private final UsersRepository usersRepository;
     private final ScheduleRepository scheduleRepository;
     private final AttendenceRepository attendenceRepository;
+    private final CheckAttendenceScheduler checkAttendenceScheduler;
 
     @Transactional
     public ScheduleResponseDTO save(ScheduleRequestDTO scheduleRequestDTO) {
@@ -39,6 +42,7 @@ public class AdminScheduleService {
                         .nonPermissionPenalty(scheduleRequestDTO.nonPermissionPenalty())
                         .build();
         scheduleRepository.save(schedule);
+        checkAttendenceScheduler.register(schedule);
         return ScheduleResponseDTO.from(schedule);
     }
 
@@ -48,12 +52,14 @@ public class AdminScheduleService {
 
         oldSchedule.updateScheduleInfo(scheduleRequestDTO);
         scheduleRepository.save(oldSchedule);
+        checkAttendenceScheduler.register(oldSchedule);
         return ScheduleResponseDTO.from(oldSchedule);
     }
 
     @Transactional
     public void deleteSchedule(Long id) {
         scheduleRepository.deleteById(id);
+        checkAttendenceScheduler.cancel(id);
     }
 
     @Transactional(readOnly = true)
@@ -71,7 +77,7 @@ public class AdminScheduleService {
             );
 
             Attendence current = attendenceRepository.findByUsersIdAndScheduleId(userId, scheduleId);
-            if (attendenceRepository.countByUsersId(userId) > 0 && current.getAttendence()) {
+            if (attendenceRepository.countByUsersId(userId) > 0 && current.getAttendence() == AttendStatus.PRESENT) {
                 attendees.add(simpleUserDTO);
             } else {
                 nonAttendees.add(simpleUserDTO);

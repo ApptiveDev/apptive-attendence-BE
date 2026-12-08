@@ -16,6 +16,7 @@ import apptive.attendence.repository.UsersRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
@@ -26,7 +27,9 @@ import java.net.URL;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -68,7 +71,7 @@ public class AttendService {
             Attendence attendence = Attendence.builder()
                     .users(user)
                     .schedule(schedule)
-                    .attendence(true)
+                    .attendence(AttendStatus.PRESENT)
                     .build();
 
             attendenceRepository.save(attendence);
@@ -152,7 +155,7 @@ public class AttendService {
                 .absentReason(notAttendenceRequestDTO.reason())
                 .users(user)
                 .schedule(schedule)
-                .attendence(false)
+                .attendence(AttendStatus.PERMITTED_ABSENT)
                 .build();
 
         attendenceRepository.save(attendence);
@@ -167,13 +170,12 @@ public class AttendService {
 
         for (Attendence attendence : attendences) {
             Schedule schedule = attendence.getSchedule();
-            String reason = attendence.getAbsentReason();
             Integer penalty = 0;
 
-            if (reason == null) {
-                penalty = schedule.getNonPermissionPenalty();
-            } else {
+            if (attendence.getAttendence() == AttendStatus.PERMITTED_ABSENT) {
                 penalty = schedule.getPermissionPenalty();
+            } else if (attendence.getAttendence() == AttendStatus.NON_PERMITTED_ABSENT) {
+                penalty = schedule.getNonPermissionPenalty();
             }
 
             attendenceResponseDTOS.add(
@@ -184,5 +186,33 @@ public class AttendService {
             );
         }
         return attendenceResponseDTOS;
+    }
+
+    @Transactional
+    public void checkAttendence(Long scheduleId) {
+        Schedule schedule = scheduleRepository.findById(scheduleId).orElse(null);
+        if (schedule == null) {
+            return;
+        }
+
+        Set<Long> respondedUserIds = new HashSet<>();
+        for (Attendence attendence : attendenceRepository.findByScheduleId(schedule.getId())) {
+            respondedUserIds.add(attendence.getUsers().getId());
+        }
+
+        List<Attendence> absents = new ArrayList<>();
+        for (Users user : usersRepository.findAll()) {
+            if (respondedUserIds.contains(user.getId())) {
+                continue;
+            }
+
+            absents.add(Attendence.builder()
+                    .users(user)
+                    .schedule(schedule)
+                    .attendence(AttendStatus.NON_PERMITTED_ABSENT)
+                    .build());
+        }
+
+        attendenceRepository.saveAll(absents);
     }
 }

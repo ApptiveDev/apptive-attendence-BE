@@ -83,7 +83,7 @@ public class AdminPenaltyTest {
         Attendence attendence = Attendence.builder()
                 .users(user)
                 .schedule(schedule)
-                .attendence(false)
+                .attendence(AttendStatus.NON_PERMITTED_ABSENT)
                 .absentReason("무단 결석")
                 .build();
 

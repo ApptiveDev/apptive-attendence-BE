@@ -1,6 +1,7 @@
 package apptive.attendence;
 
 import apptive.attendence.dto.response.TotalUserDTO;
+import apptive.attendence.entity.AttendStatus;
 import apptive.attendence.entity.Attendence;
 import apptive.attendence.entity.Roles;
 import apptive.attendence.entity.Schedule;
@@ -78,13 +79,13 @@ public class AdminAttendTest {
         attendenceRepository.save(Attendence.builder()
                 .users(attendUser)
                 .schedule(schedule)
-                .attendence(true)
+                .attendence(AttendStatus.PRESENT)
                 .build());
 
         attendenceRepository.save(Attendence.builder()
                 .users(absentUser)
                 .schedule(schedule)
-                .attendence(false)
+                .attendence(AttendStatus.PERMITTED_ABSENT)
                 .absentReason("개인 사정")
                 .build());
     }

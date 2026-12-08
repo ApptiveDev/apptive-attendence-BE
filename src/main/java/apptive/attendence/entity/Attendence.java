@@ -28,7 +28,8 @@ public class Attendence {
 
     @NotNull
     @Builder.Default
-    private Boolean attendence = false;
+    @Enumerated(EnumType.STRING)
+    private AttendStatus attendence = AttendStatus.NON_PERMITTED_ABSENT;
 
     private String absentReason;
 
