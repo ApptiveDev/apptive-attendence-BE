@@ -1,12 +1,24 @@
 package apptive.attendence.service;
 
+import apptive.attendence.entity.Attendence;
 import apptive.attendence.entity.Code;
+import apptive.attendence.repository.AttendenceRepository;
 import apptive.attendence.repository.CodeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.Delete;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.DeleteObjectsRequest;
+import software.amazon.awssdk.services.s3.model.ObjectIdentifier;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -14,6 +26,13 @@ import java.util.UUID;
 public class AdminAttendService {
 
     private final CodeRepository codeRepository;
+    private final AttendenceRepository attendenceRepository;
+
+    private final S3Client r2Client;
+
+    @Value("${R2_BUCKET_NAME}")
+    private String bucketName;
+
     private final Integer duration = 60*10;
 
     public String createCode() {
@@ -26,5 +45,27 @@ public class AdminAttendService {
                         .build();
         codeRepository.save(code);
         return uuidCode;
+    }
+
+    @Transactional
+    public String resetAttendence() {
+        attendenceRepository.updateDeleteAt();
+        List<Attendence> attendenceList = attendenceRepository.findAll();
+
+        List<ObjectIdentifier> keys = attendenceList.stream()
+                        .filter(a -> a.getDeleteAt().isBefore(LocalDateTime.now()) && a.getEvidenceKey() != null)
+                        .map(a -> ObjectIdentifier.builder()
+                                .key(a.getEvidenceKey())
+                                .build())
+                        .collect(Collectors.toList());
+
+        r2Client.deleteObjects(DeleteObjectsRequest.builder()
+                .bucket(bucketName)
+                .delete(Delete.builder()
+                        .objects(keys)
+                        .build())
+                .build());
+
+        return "초기화 성공";
     }
 }
