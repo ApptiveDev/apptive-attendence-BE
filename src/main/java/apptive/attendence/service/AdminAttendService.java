@@ -47,17 +47,14 @@ public class AdminAttendService {
         return uuidCode;
     }
 
-    @Transactional
     public String resetAttendence() {
-        List<String> evidenceKeys = attendenceRepository.findEvidenceKeysToReset();
-        attendenceRepository.updateDeleteAt();
-        penaltyRepository.deleteAllInBatch();
+        List<String> getEvidenceKeys = deleteAttendence();
 
-        if (evidenceKeys.isEmpty()) {
+        if (getEvidenceKeys.isEmpty()) {
             return "초기화 성공";
         }
 
-        List<ObjectIdentifier> keys = evidenceKeys.stream()
+        List<ObjectIdentifier> keys = getEvidenceKeys.stream()
                         .map(key -> ObjectIdentifier.builder()
                                 .key(key)
                                 .build())
@@ -71,5 +68,14 @@ public class AdminAttendService {
                 .build());
 
         return "초기화 성공";
+    }
+
+    @Transactional
+    List<String> deleteAttendence() {
+        List<String> evidenceKeys = attendenceRepository.findEvidenceKeysToReset();
+        attendenceRepository.updateDeleteAt();
+        penaltyRepository.deleteAllInBatch();
+
+        return evidenceKeys;
     }
 }

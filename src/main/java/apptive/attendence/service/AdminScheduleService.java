@@ -77,7 +77,7 @@ public class AdminScheduleService {
             );
 
             Attendence current = attendenceRepository.findByUsersIdAndScheduleIdAndDeleteAtIsNull(userId, scheduleId);
-            if (attendenceRepository.countByUsersIdAndDeleteAtIsNull(userId) > 0 && current.getAttendence() == AttendStatus.PRESENT) {
+            if (current != null && current.getAttendence() == AttendStatus.PRESENT) {
                 attendees.add(simpleUserDTO);
             } else {
                 nonAttendees.add(simpleUserDTO);
