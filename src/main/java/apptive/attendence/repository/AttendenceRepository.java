@@ -10,13 +10,16 @@ import org.springframework.data.repository.CrudRepository;
 import java.util.List;
 
 public interface AttendenceRepository extends JpaRepository<Attendence, Integer> {
-    public Attendence findById(Long id);
-    public Attendence findByUsersIdAndScheduleId(Long usersId, Long scheduleId);
-    public List<Attendence> findByScheduleId(Long scheduleId);
-    public List<Attendence> findByUsersId(Long userId);
-    public long countByUsersId(Long usersId);
+    public Attendence findByIdAndDeleteAtIsNull(Long id);
+    public Attendence findByUsersIdAndScheduleIdAndDeleteAtIsNull(Long usersId, Long scheduleId);
+    public List<Attendence> findByScheduleIdAndDeleteAtIsNull(Long scheduleId);
+    public List<Attendence> findByUsersIdAndDeleteAtIsNull(Long userId);
+    public long countByUsersIdAndDeleteAtIsNull(Long usersId);
+
+    @Query("select a.evidenceKey from Attendence a where a.deleteAt is null and a.evidenceKey is not null")
+    public List<String> findEvidenceKeysToReset();
 
     @Modifying(clearAutomatically = true)
-    @Query("update Attendence a set a.deleteAt = current timestamp")
+    @Query("update Attendence a set a.deleteAt = current timestamp where a.deleteAt is null")
     public int updateDeleteAt();
 }

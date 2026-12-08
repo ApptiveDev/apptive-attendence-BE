@@ -1,9 +1,9 @@
 package apptive.attendence.service;
 
-import apptive.attendence.entity.Attendence;
 import apptive.attendence.entity.Code;
 import apptive.attendence.repository.AttendenceRepository;
 import apptive.attendence.repository.CodeRepository;
+import apptive.attendence.repository.PenaltyRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,7 +15,6 @@ import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.DeleteObjectsRequest;
 import software.amazon.awssdk.services.s3.model.ObjectIdentifier;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -27,6 +26,7 @@ public class AdminAttendService {
 
     private final CodeRepository codeRepository;
     private final AttendenceRepository attendenceRepository;
+    private final PenaltyRepository penaltyRepository;
 
     private final S3Client r2Client;
 
@@ -49,13 +49,17 @@ public class AdminAttendService {
 
     @Transactional
     public String resetAttendence() {
+        List<String> evidenceKeys = attendenceRepository.findEvidenceKeysToReset();
         attendenceRepository.updateDeleteAt();
-        List<Attendence> attendenceList = attendenceRepository.findAll();
+        penaltyRepository.deleteAllInBatch();
 
-        List<ObjectIdentifier> keys = attendenceList.stream()
-                        .filter(a -> a.getDeleteAt().isBefore(LocalDateTime.now()) && a.getEvidenceKey() != null)
-                        .map(a -> ObjectIdentifier.builder()
-                                .key(a.getEvidenceKey())
+        if (evidenceKeys.isEmpty()) {
+            return "초기화 성공";
+        }
+
+        List<ObjectIdentifier> keys = evidenceKeys.stream()
+                        .map(key -> ObjectIdentifier.builder()
+                                .key(key)
                                 .build())
                         .collect(Collectors.toList());
 
