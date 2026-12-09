@@ -80,7 +80,7 @@ public class AttendService {
     }
 
     public PresignedURLDTO uploadAbsentProveDocument(Long absentId, AbsentDocumentRequestDTO request) {
-        Attendence attendence = attendenceRepository.findById(absentId);
+        Attendence attendence = attendenceRepository.findByIdAndDeleteAtIsNull(absentId);
 
         if (attendence == null) {
             throw new AttendenceNotFoundException();
@@ -96,7 +96,7 @@ public class AttendService {
     }
 
     public PresignedURLDTO getAbsentProveDocument(Long absentId) {
-        Attendence attendence = attendenceRepository.findById(absentId);
+        Attendence attendence = attendenceRepository.findByIdAndDeleteAtIsNull(absentId);
 
         if (attendence == null) {
             throw new AttendenceNotFoundException();
@@ -165,7 +165,7 @@ public class AttendService {
     public List<AttendenceResponseDTO> AttendenceList(String userEmail) {
         Users user = usersRepository.findByEmail(userEmail).orElseThrow(UserNotFoundException::new);
         Long userId = user.getId();
-        List<Attendence> attendences = attendenceRepository.findByUsersId(userId);
+        List<Attendence> attendences = attendenceRepository.findByUsersIdAndDeleteAtIsNull(userId);
         List<AttendenceResponseDTO> attendenceResponseDTOS = new ArrayList<>();
 
         for (Attendence attendence : attendences) {
@@ -196,7 +196,7 @@ public class AttendService {
         }
 
         Set<Long> respondedUserIds = new HashSet<>();
-        for (Attendence attendence : attendenceRepository.findByScheduleId(schedule.getId())) {
+        for (Attendence attendence : attendenceRepository.findByScheduleIdAndDeleteAtIsNull(schedule.getId())) {
             respondedUserIds.add(attendence.getUsers().getId());
         }
 

@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.context.annotation.Primary;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Getter
 @NoArgsConstructor
@@ -34,6 +36,8 @@ public class Attendence {
     private String absentReason;
 
     private String evidenceKey;
+
+    private LocalDateTime deleteAt;
 
     public void setEvidenceKey(String evidenceKey) {
         this.evidenceKey = evidenceKey;

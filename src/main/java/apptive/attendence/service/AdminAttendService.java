@@ -1,12 +1,23 @@
 package apptive.attendence.service;
 
 import apptive.attendence.entity.Code;
+import apptive.attendence.repository.AttendenceRepository;
 import apptive.attendence.repository.CodeRepository;
+import apptive.attendence.repository.PenaltyRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.Delete;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.DeleteObjectsRequest;
+import software.amazon.awssdk.services.s3.model.ObjectIdentifier;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -14,6 +25,15 @@ import java.util.UUID;
 public class AdminAttendService {
 
     private final CodeRepository codeRepository;
+    private final AttendenceRepository attendenceRepository;
+    private final PenaltyRepository penaltyRepository;
+    private final TransactionTemplate transactionTemplate;
+
+    private final S3Client r2Client;
+
+    @Value("${R2_BUCKET_NAME}")
+    private String bucketName;
+
     private final Integer duration = 60*10;
 
     public String createCode() {
@@ -26,5 +46,34 @@ public class AdminAttendService {
                         .build();
         codeRepository.save(code);
         return uuidCode;
+    }
+
+    public String resetAttendence() {
+        List<String> getEvidenceKeys = transactionTemplate.execute(status -> {
+            List<String> evidenceKeys = attendenceRepository.findEvidenceKeysToReset();
+            attendenceRepository.updateDeleteAt();
+            penaltyRepository.deleteAllInBatch();
+
+            return evidenceKeys;
+        });
+
+        if (getEvidenceKeys.isEmpty()) {
+            return "초기화 성공";
+        }
+
+        List<ObjectIdentifier> keys = getEvidenceKeys.stream()
+                        .map(key -> ObjectIdentifier.builder()
+                                .key(key)
+                                .build())
+                        .collect(Collectors.toList());
+
+        r2Client.deleteObjects(DeleteObjectsRequest.builder()
+                .bucket(bucketName)
+                .delete(Delete.builder()
+                        .objects(keys)
+                        .build())
+                .build());
+
+        return "초기화 성공";
     }
 }

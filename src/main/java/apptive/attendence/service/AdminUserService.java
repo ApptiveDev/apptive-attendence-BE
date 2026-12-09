@@ -53,7 +53,7 @@ public class AdminUserService {
             LocalDate scheduleDate = penalty.getSchedule().getScheduleDate();
             String name = penalty.getUser().getName();
 
-            Attendence attendence = attendenceRepository.findByUsersIdAndScheduleId(
+            Attendence attendence = attendenceRepository.findByUsersIdAndScheduleIdAndDeleteAtIsNull(
                     penalty.getUser().getId(), penalty.getSchedule().getId()
             );
             Tuple<LocalDate, String> key = new Tuple<>(scheduleDate, name);
