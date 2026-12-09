@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.Delete;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
@@ -27,6 +27,7 @@ public class AdminAttendService {
     private final CodeRepository codeRepository;
     private final AttendenceRepository attendenceRepository;
     private final PenaltyRepository penaltyRepository;
+    private final TransactionTemplate transactionTemplate;
 
     private final S3Client r2Client;
 
@@ -48,7 +49,13 @@ public class AdminAttendService {
     }
 
     public String resetAttendence() {
-        List<String> getEvidenceKeys = deleteAttendence();
+        List<String> getEvidenceKeys = transactionTemplate.execute(status -> {
+            List<String> evidenceKeys = attendenceRepository.findEvidenceKeysToReset();
+            attendenceRepository.updateDeleteAt();
+            penaltyRepository.deleteAllInBatch();
+
+            return evidenceKeys;
+        });
 
         if (getEvidenceKeys.isEmpty()) {
             return "초기화 성공";
@@ -68,14 +75,5 @@ public class AdminAttendService {
                 .build());
 
         return "초기화 성공";
-    }
-
-    @Transactional
-    List<String> deleteAttendence() {
-        List<String> evidenceKeys = attendenceRepository.findEvidenceKeysToReset();
-        attendenceRepository.updateDeleteAt();
-        penaltyRepository.deleteAllInBatch();
-
-        return evidenceKeys;
     }
 }
