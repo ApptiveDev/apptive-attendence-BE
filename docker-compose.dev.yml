@@ -1,0 +1,39 @@
+services:
+  be:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file: .env
+    # 컨테이너 안에서 localhost는 자기 자신이므로 compose 서비스 이름으로 접속한다
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/attendence
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+    depends_on:
+      - db
+      - redis
+  db:
+    image: postgres:17
+    restart: always
+    ports:
+      - "5434:5432"
+    volumes:
+      - db:/var/lib/postgres/data
+    environment:
+      POSTGRES_USER: attendence_user
+      POSTGRES_DB: attendence
+      POSTGRES_PASSWORD: attendence_pass
+  redis:
+    image: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./db/redis/data:/data
+      - ./db/redis/conf:/usr/local/etc/redis/redis.conf
+
+volumes:
+  db:
