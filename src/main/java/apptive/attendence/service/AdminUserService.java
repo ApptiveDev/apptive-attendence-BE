@@ -58,7 +58,7 @@ public class AdminUserService {
             );
             Tuple<LocalDate, String> key = new Tuple<>(scheduleDate, name);
 
-            PenaltyDTO penaltyDTO = new PenaltyDTO(penalty.getPenaltyRule().getPenalty(), attendence.getAbsentReason(), penalty.getPenaltyRule().getNotes());
+            PenaltyDTO penaltyDTO = new PenaltyDTO(penalty.getId(), penalty.getPenaltyRule().getPenalty(), attendence.getAbsentReason(), penalty.getPenaltyRule().getNotes());
             if (!penalties.containsKey(key)) {
                 penalties.put(key, new ArrayList<>());
             }

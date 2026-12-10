@@ -34,7 +34,7 @@ public class AdminUserController {
         return ResponseEntity.ok(penalties);
     }
 
-    @DeleteMapping("/{penalty-id}")
+    @DeleteMapping("/penalty/{penalty-id}")
     public ResponseEntity<String> deletePenalty(@PathVariable("penalty-id") long penalty_id) {
         adminUserService.deletePenalty(penalty_id);
         return ResponseEntity.ok("Delete penalty with id " + penalty_id);
