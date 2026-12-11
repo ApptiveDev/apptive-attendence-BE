@@ -24,7 +24,6 @@ public class CheckAttendenceScheduler {
     private final TaskScheduler taskScheduler;
 
     private final Map<Long, ScheduledFuture<?>> tasks = new ConcurrentHashMap<>();
-    private final Long delayMinutes = 10L;
 
     @EventListener(ApplicationReadyEvent.class)
     public void registerAll() {
@@ -41,7 +40,7 @@ public class CheckAttendenceScheduler {
         }
 
         Long scheduleId = schedule.getId();
-        LocalDateTime runAt = LocalDateTime.of(schedule.getScheduleDate(), schedule.getEndTime()).plusMinutes(delayMinutes);
+        LocalDateTime runAt = LocalDateTime.of(schedule.getScheduleDate(), schedule.getEndTime());
 
         ScheduledFuture<?> task = taskScheduler.schedule(
                 () -> {
