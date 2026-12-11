@@ -4,6 +4,7 @@ import apptive.attendence.dto.request.UpdateAttendenceDTO;
 import apptive.attendence.dto.response.AttendenceResponseDTO;
 import apptive.attendence.entity.Attendence;
 import apptive.attendence.entity.Code;
+import apptive.attendence.entity.Penalty;
 import apptive.attendence.entity.Schedule;
 import apptive.attendence.entity.Users;
 import apptive.attendence.repository.AttendenceRepository;
@@ -63,7 +64,12 @@ public class AdminAttendService {
 
         Users user = attendence.getUsers();
         Schedule schedule = attendence.getSchedule();
-        Integer penalty = penaltyRepository.findByUsersAndSchedule(user, schedule).getPenaltyRule().getPenalty();
+        Integer penalty = 0;
+
+        Penalty assignedPenalty = penaltyRepository.findByUserIdAndScheduleId(user.getId(), schedule.getId());
+        if (assignedPenalty != null) {
+            penalty = assignedPenalty.getPenaltyRule().getPenalty();
+        }
 
         return new AttendenceResponseDTO(
                 user.getId(),
