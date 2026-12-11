@@ -180,7 +180,7 @@ public class AttendService {
 
             attendenceResponseDTOS.add(
                     new AttendenceResponseDTO(
-                            userId, schedule.getScheduleDate(), schedule.getTitle(),
+                            userId, user.getName(), schedule.getScheduleDate(), schedule.getTitle(),
                             attendence.getAttendence(),attendence.getAbsentReason(), penalty
                     )
             );

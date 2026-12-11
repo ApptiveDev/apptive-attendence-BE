@@ -42,4 +42,6 @@ public class Attendence {
     public void setEvidenceKey(String evidenceKey) {
         this.evidenceKey = evidenceKey;
     }
+
+    public void setAttendence(AttendStatus attendence) { this.attendence = attendence; }
 }

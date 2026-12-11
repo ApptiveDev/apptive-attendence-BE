@@ -1,6 +1,11 @@
 package apptive.attendence.service;
 
+import apptive.attendence.dto.request.UpdateAttendenceDTO;
+import apptive.attendence.dto.response.AttendenceResponseDTO;
+import apptive.attendence.entity.Attendence;
 import apptive.attendence.entity.Code;
+import apptive.attendence.entity.Schedule;
+import apptive.attendence.entity.Users;
 import apptive.attendence.repository.AttendenceRepository;
 import apptive.attendence.repository.CodeRepository;
 import apptive.attendence.repository.PenaltyRepository;
@@ -8,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.Delete;
@@ -46,6 +52,28 @@ public class AdminAttendService {
                         .build();
         codeRepository.save(code);
         return uuidCode;
+    }
+
+    @Transactional
+    public AttendenceResponseDTO updateAttendence(Long attendenceId, UpdateAttendenceDTO attendenceDTO) {
+        Attendence attendence = attendenceRepository.findById(attendenceId);
+
+        attendence.setAttendence(attendenceDTO.attend());
+        attendenceRepository.save(attendence);
+
+        Users user = attendence.getUsers();
+        Schedule schedule = attendence.getSchedule();
+        Integer penalty = penaltyRepository.findByUsersAndSchedule(user, schedule).getPenaltyRule().getPenalty();
+
+        return new AttendenceResponseDTO(
+                user.getId(),
+                user.getName(),
+                schedule.getScheduleDate(),
+                schedule.getTitle(),
+                attendence.getAttendence(),
+                attendence.getAbsentReason(),
+                penalty
+        );
     }
 
     public String resetAttendence() {

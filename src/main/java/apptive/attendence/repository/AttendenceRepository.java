@@ -15,6 +15,7 @@ public interface AttendenceRepository extends JpaRepository<Attendence, Integer>
     public List<Attendence> findByScheduleIdAndDeleteAtIsNull(Long scheduleId);
     public List<Attendence> findByUsersIdAndDeleteAtIsNull(Long userId);
     public long countByUsersIdAndDeleteAtIsNull(Long usersId);
+    public Attendence findById(Long id);
 
     @Query("select a.evidenceKey from Attendence a where a.deleteAt is null and a.evidenceKey is not null")
     public List<String> findEvidenceKeysToReset();
