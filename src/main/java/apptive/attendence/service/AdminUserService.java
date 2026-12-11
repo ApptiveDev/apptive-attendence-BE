@@ -1,7 +1,7 @@
 package apptive.attendence.service;
 
 import apptive.attendence.dto.request.PenaltyRequestDTO;
-import apptive.attendence.dto.request.UserRequestDTO;
+import apptive.attendence.dto.request.SignupRequestDTO;
 import apptive.attendence.dto.response.PenaltyDTO;
 import apptive.attendence.dto.response.PenaltyResponseDTO;
 import apptive.attendence.dto.response.UserResponseDTO;
@@ -115,14 +115,14 @@ public class AdminUserService {
     }
 
     @Transactional
-    public UserResponseDTO addUser(UserRequestDTO userRequestDTO) {
+    public UserResponseDTO addUser(SignupRequestDTO signupRequestDTO) {
         Users user = Users.builder()
-                .name(userRequestDTO.name())
-                .email(userRequestDTO.email())
-                .part(userRequestDTO.part())
-                .generation(userRequestDTO.generation())
-                .studentId(userRequestDTO.studentId())
-                .department(userRequestDTO.department())
+                .name(signupRequestDTO.name())
+                .email(signupRequestDTO.email())
+                .part(signupRequestDTO.part())
+                .generation(signupRequestDTO.generation())
+                .studentId(signupRequestDTO.studentId())
+                .department(signupRequestDTO.department())
                 .build();
 
         usersRepository.save(user);

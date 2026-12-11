@@ -1,5 +1,6 @@
 package apptive.attendence.service;
 
+import apptive.attendence.dto.request.SignupRequestDTO;
 import apptive.attendence.dto.request.UserRequestDTO;
 import apptive.attendence.dto.response.ProfileResponseDTO;
 import apptive.attendence.dto.response.UserResponseDTO;
@@ -19,15 +20,15 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public void signup(UserRequestDTO userRequestDTO) {
+    public void signup(SignupRequestDTO signupRequestDTO) {
         Users newUser = Users.builder()
-                .name(userRequestDTO.name())
-                .email(userRequestDTO.email())
-                .password(passwordEncoder.encode(userRequestDTO.password()))
-                .part(userRequestDTO.part())
-                .generation(userRequestDTO.generation())
-                .studentId(userRequestDTO.studentId())
-                .department(userRequestDTO.department())
+                .name(signupRequestDTO.name())
+                .email(signupRequestDTO.email())
+                .password(passwordEncoder.encode(signupRequestDTO.password()))
+                .part(signupRequestDTO.part())
+                .generation(signupRequestDTO.generation())
+                .studentId(signupRequestDTO.studentId())
+                .department(signupRequestDTO.department())
                 .profilePhotoURL(null)
                 .build();
         usersRepository.save(newUser);
