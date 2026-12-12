@@ -59,7 +59,7 @@ public class AdminAttendService {
     public AttendenceResponseDTO updateAttendence(Long attendenceId, UpdateAttendenceDTO attendenceDTO) {
         Attendence attendence = attendenceRepository.findById(attendenceId);
 
-        attendence.setAttendence(attendenceDTO.attend());
+        attendence.updateAttendence(attendenceDTO);
         attendenceRepository.save(attendence);
 
         Users user = attendence.getUsers();

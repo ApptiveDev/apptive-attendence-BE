@@ -1,5 +1,6 @@
 package apptive.attendence.entity;
 
+import apptive.attendence.dto.request.UpdateAttendenceDTO;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -43,5 +44,8 @@ public class Attendence {
         this.evidenceKey = evidenceKey;
     }
 
-    public void setAttendence(AttendStatus attendence) { this.attendence = attendence; }
+    public void updateAttendence(UpdateAttendenceDTO attendenceDTO) {
+        this.attendence = attendenceDTO.attend();
+        this.absentReason = attendenceDTO.reason();
+    }
 }

@@ -5,5 +5,6 @@ import apptive.attendence.entity.AttendStatus;
 import java.time.LocalDate;
 
 public record UpdateAttendenceDTO (
-        AttendStatus attend
+        AttendStatus attend,
+        String reason
 ) {}
