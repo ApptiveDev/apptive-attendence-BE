@@ -1,5 +1,6 @@
 package apptive.attendence.controller;
 
+import apptive.attendence.dto.request.SignupRequestDTO;
 import apptive.attendence.dto.request.UserRequestDTO;
 import apptive.attendence.dto.response.ProfileResponseDTO;
 import apptive.attendence.dto.response.UserResponseDTO;
@@ -19,8 +20,8 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping("/signup")
-    public ResponseEntity<String> signup(@RequestBody UserRequestDTO userRequestDTO) {
-        userService.signup(userRequestDTO);
+    public ResponseEntity<String> signup(@RequestBody SignupRequestDTO signupRequestDTO) {
+        userService.signup(signupRequestDTO);
         return ResponseEntity.ok().body("Signup Successful");
     }
 
