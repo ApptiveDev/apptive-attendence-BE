@@ -2,6 +2,8 @@ package apptive.attendence.service;
 
 import apptive.attendence.dto.request.PenaltyRequestDTO;
 import apptive.attendence.dto.request.SignupRequestDTO;
+import apptive.attendence.dto.request.UserRequestDTO;
+import apptive.attendence.dto.response.AttendenceResponseDTO;
 import apptive.attendence.dto.response.PenaltyDTO;
 import apptive.attendence.dto.response.PenaltyResponseDTO;
 import apptive.attendence.dto.response.UserResponseDTO;
@@ -80,6 +82,33 @@ public class AdminUserService {
             penaltiesResponseDTOs.add(responseDTO);
         }
         return penaltiesResponseDTOs;
+    }
+
+    @Transactional(readOnly = true)
+    public List<AttendenceResponseDTO> getAllAttendences(Long userId) {
+        Users user = usersRepository.findById(userId).orElseThrow(UserNotFoundException::new);
+
+        List<Attendence> attendences = attendenceRepository.findByUsersIdAndDeleteAtIsNull(userId);
+
+        List<AttendenceResponseDTO> attendenceResponseDTOs = new ArrayList<>();
+
+        for (Attendence attendence : attendences) {
+            Schedule schedule = attendence.getSchedule();
+            Integer penalty = 0;
+
+            Penalty assignedPenalty = penaltyRepository.findByUserIdAndScheduleId(userId, schedule.getId());
+            if (assignedPenalty != null) {
+                penalty = assignedPenalty.getPenaltyRule().getPenalty();
+            }
+
+            attendenceResponseDTOs.add(
+                    new AttendenceResponseDTO(
+                            userId, user.getName(), schedule.getScheduleDate(), schedule.getTitle(),
+                            attendence.getAttendence(), attendence.getAbsentReason(), penalty
+                    )
+            );
+        }
+        return attendenceResponseDTOs;
     }
 
     @Transactional
