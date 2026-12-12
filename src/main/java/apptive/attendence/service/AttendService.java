@@ -14,23 +14,15 @@ import apptive.attendence.repository.CodeRepository;
 import apptive.attendence.repository.ScheduleRepository;
 import apptive.attendence.repository.UsersRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import software.amazon.awssdk.services.s3.model.GetObjectRequest;
-import software.amazon.awssdk.services.s3.model.PutObjectRequest;
-import software.amazon.awssdk.services.s3.presigner.S3Presigner;
-import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
-import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest;
 
 import java.net.URL;
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -41,12 +33,7 @@ public class AttendService {
     private final UsersRepository usersRepository;
     private final CodeRepository codeRepository;
 
-    private final S3Presigner r2Presigner;
-
-    @Value("${R2_BUCKET_NAME}")
-    private String bucketName;
-
-    private final Integer presignedUrlDuration = 3600;
+    private final R2Service r2Service;
 
     public String checkCode(CodeDTO codeDTO, Long scheduleId, String userEmail) {
         Users user = usersRepository.findByEmail(userEmail).orElseThrow(UserNotFoundException::new);
@@ -86,8 +73,8 @@ public class AttendService {
             throw new AttendenceNotFoundException();
         }
 
-        String key = createObjectKey(attendence.getId(), request.fileName());
-        URL presignedURL = generatePutPresignedURL(key, request.contentType());
+        String key = r2Service.createObjectKey(attendence.getId(), request.fileName());
+        URL presignedURL = r2Service.generatePutPresignedURL(key, request.contentType());
 
         attendence.setEvidenceKey(key);
         attendenceRepository.save(attendence);
@@ -106,45 +93,8 @@ public class AttendService {
             throw new AttendenceNotFoundException();
         }
 
-        URL presignedURL = generateGetPresignedURL(attendence.getEvidenceKey());
+        URL presignedURL = r2Service.generateGetPresignedURL(attendence.getEvidenceKey());
         return new PresignedURLDTO(presignedURL.toString());
-    }
-
-    private String createObjectKey(Long attendenceId, String fileName) {
-        String extension = "";
-        if (fileName != null && fileName.lastIndexOf('.') != -1) {
-            extension = fileName.substring(fileName.lastIndexOf('.')).toLowerCase();
-        }
-        return "document/" + attendenceId + "/" + UUID.randomUUID() + extension;
-    }
-
-    private URL generatePutPresignedURL(String key, String contentType) {
-        PutObjectRequest objectRequest = PutObjectRequest.builder()
-                .bucket(bucketName)
-                .key(key)
-                .contentType(contentType)
-                .build();
-
-        PutObjectPresignRequest presignRequest = PutObjectPresignRequest.builder()
-                .signatureDuration(Duration.ofSeconds(presignedUrlDuration))
-                .putObjectRequest(objectRequest)
-                .build();
-
-        return r2Presigner.presignPutObject(presignRequest).url();
-    }
-
-    private URL generateGetPresignedURL(String key) {
-        GetObjectRequest objectRequest = GetObjectRequest.builder()
-                .bucket(bucketName)
-                .key(key)
-                .build();
-
-        GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()
-                .signatureDuration(Duration.ofSeconds(presignedUrlDuration))
-                .getObjectRequest(objectRequest)
-                .build();
-
-        return r2Presigner.presignGetObject(presignRequest).url();
     }
 
     public String uploadNotAttendenceReason(NotAttendenceRequestDTO notAttendenceRequestDTO) {

@@ -6,5 +6,6 @@ import java.time.LocalDate;
 
 public record UpdateAttendenceDTO (
         AttendStatus attend,
-        String reason
+        String reason,
+        AbsentDocumentRequestDTO document
 ) {}

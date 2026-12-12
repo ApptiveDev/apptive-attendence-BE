@@ -1,6 +1,7 @@
 package apptive.attendence;
 
 import apptive.attendence.dto.request.UpdateAttendenceDTO;
+import apptive.attendence.dto.response.AdminUpdateAttendenceResponseDTO;
 import apptive.attendence.dto.response.AttendenceResponseDTO;
 import apptive.attendence.dto.response.UserResponseDTO;
 import apptive.attendence.entity.*;
@@ -132,11 +133,14 @@ public class AdminUserTest {
     public void updateAttendenceTest() {
         UpdateAttendenceDTO newAttendence = new UpdateAttendenceDTO(
                 AttendStatus.PERMITTED_ABSENT,
-                "개인 사정으로 불참"
+                "개인 사정으로 불참",
+                null
         );
 
-        AttendenceResponseDTO responseDTO = adminAttendService.updateAttendence(attendence2Id, newAttendence);
-        Assertions.assertEquals(AttendStatus.PERMITTED_ABSENT, responseDTO.attend());
-        Assertions.assertEquals("개인 사정으로 불참", responseDTO.reason());
+        AdminUpdateAttendenceResponseDTO responseDTO = adminAttendService.updateAttendence(attendence2Id, newAttendence);
+        Assertions.assertEquals(AttendStatus.PERMITTED_ABSENT, responseDTO.attendence().attend());
+        Assertions.assertEquals("개인 사정으로 불참", responseDTO.attendence().reason());
+        Assertions.assertNull(responseDTO.presignedURL());
+
     }
 }

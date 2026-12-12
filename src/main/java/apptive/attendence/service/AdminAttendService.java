@@ -1,7 +1,9 @@
 package apptive.attendence.service;
 
 import apptive.attendence.dto.request.UpdateAttendenceDTO;
+import apptive.attendence.dto.response.AdminUpdateAttendenceResponseDTO;
 import apptive.attendence.dto.response.AttendenceResponseDTO;
+import apptive.attendence.dto.service.UpdateAttendDTO;
 import apptive.attendence.entity.Attendence;
 import apptive.attendence.entity.Code;
 import apptive.attendence.entity.Penalty;
@@ -36,6 +38,7 @@ public class AdminAttendService {
     private final PenaltyRepository penaltyRepository;
     private final TransactionTemplate transactionTemplate;
 
+    private final R2Service r2Service;
     private final S3Client r2Client;
 
     @Value("${R2_BUCKET_NAME}")
@@ -56,10 +59,23 @@ public class AdminAttendService {
     }
 
     @Transactional
-    public AttendenceResponseDTO updateAttendence(Long attendenceId, UpdateAttendenceDTO attendenceDTO) {
+    public AdminUpdateAttendenceResponseDTO updateAttendence(Long attendenceId, UpdateAttendenceDTO attendenceDTO) {
         Attendence attendence = attendenceRepository.findById(attendenceId);
+        String evidenceKey = null;
+        String presignedURL = null;
 
-        attendence.updateAttendence(attendenceDTO);
+        if (attendenceDTO.document() != null) {
+            evidenceKey = r2Service.createObjectKey(attendenceId, attendenceDTO.document().fileName());
+            presignedURL = r2Service.generatePutPresignedURL(evidenceKey, attendenceDTO.document().contentType()).toString();
+        }
+
+        UpdateAttendDTO updateAttendDTO = new UpdateAttendDTO(
+                attendenceDTO.attend(),
+                attendenceDTO.reason(),
+                evidenceKey
+        );
+
+        attendence.updateAttendence(updateAttendDTO);
         attendenceRepository.save(attendence);
 
         Users user = attendence.getUsers();
@@ -71,7 +87,7 @@ public class AdminAttendService {
             penalty = assignedPenalty.getPenaltyRule().getPenalty();
         }
 
-        return new AttendenceResponseDTO(
+        AttendenceResponseDTO attendenceResponseDTO = new AttendenceResponseDTO(
                 user.getId(),
                 user.getName(),
                 schedule.getScheduleDate(),
@@ -80,6 +96,8 @@ public class AdminAttendService {
                 attendence.getAbsentReason(),
                 penalty
         );
+
+        return new AdminUpdateAttendenceResponseDTO(attendenceResponseDTO, presignedURL);
     }
 
     public String resetAttendence() {
