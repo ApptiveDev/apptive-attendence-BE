@@ -1,7 +1,9 @@
 package apptive.attendence.service;
 
 import apptive.attendence.dto.request.PenaltyRequestDTO;
+import apptive.attendence.dto.request.SignupRequestDTO;
 import apptive.attendence.dto.request.UserRequestDTO;
+import apptive.attendence.dto.response.AttendenceResponseDTO;
 import apptive.attendence.dto.response.PenaltyDTO;
 import apptive.attendence.dto.response.PenaltyResponseDTO;
 import apptive.attendence.dto.response.UserResponseDTO;
@@ -15,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.yaml.snakeyaml.util.Tuple;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -31,6 +32,8 @@ public class AdminUserService {
     private final PenaltyRuleRepository ruleRepository;
     private final AttendenceRepository attendenceRepository;
 
+    private record AttendenceKey(Long userId, Long scheduleId) {}
+
     @Transactional(readOnly = true)
     public List<UserResponseDTO> getAllUsers() {
         List<Users> users = usersRepository.findAll();
@@ -44,42 +47,76 @@ public class AdminUserService {
     @Transactional(readOnly = true)
     public List<PenaltyResponseDTO> getAllPenalties() {
         List<Penalty> allPenalties = penaltyRepository.findAll();
-        Map<Tuple<LocalDate, String>, List<PenaltyDTO>> penalties = new HashMap<>();
+        Map<AttendenceKey, List<Penalty>> penalties = new HashMap<>();
         List<PenaltyResponseDTO> penaltiesResponseDTOs = new ArrayList<>();
 
-        for (int i = 0; i < allPenalties.size(); i++) {
-            Penalty penalty = allPenalties.get(i);
+        Map<AttendenceKey, String> absentReasons = new HashMap<>();
+        for (Attendence attendence : attendenceRepository.findWithPenalty()) {
+            AttendenceKey attendenceKey = new AttendenceKey(attendence.getUsers().getId(), attendence.getSchedule().getId());
+            absentReasons.put(attendenceKey, attendence.getAbsentReason());
+        }
 
-            LocalDate scheduleDate = penalty.getSchedule().getScheduleDate();
-            String name = penalty.getUser().getName();
+        for (Penalty penalty : allPenalties) {
+            AttendenceKey key = new AttendenceKey(penalty.getUser().getId(), penalty.getSchedule().getId());
 
-            Attendence attendence = attendenceRepository.findByUsersIdAndScheduleIdAndDeleteAtIsNull(
-                    penalty.getUser().getId(), penalty.getSchedule().getId()
-            );
-            Tuple<LocalDate, String> key = new Tuple<>(scheduleDate, name);
-
-            PenaltyDTO penaltyDTO = new PenaltyDTO(penalty.getId(), penalty.getPenaltyRule().getPenalty(), attendence.getAbsentReason(), penalty.getPenaltyRule().getNotes());
             if (!penalties.containsKey(key)) {
                 penalties.put(key, new ArrayList<>());
             }
-            penalties.get(key).add(penaltyDTO);
+            penalties.get(key).add(penalty);
         }
 
-        for (Tuple<LocalDate, String> tuple : penalties.keySet()) {
-            List<PenaltyDTO> penaltyDTOs = penalties.get(tuple);
+        for (AttendenceKey key : penalties.keySet()) {
+            List<Penalty> groupedPenalties = penalties.get(key);
+            String absentReason = absentReasons.get(key);
+
+            List<PenaltyDTO> penaltyDTOs = new ArrayList<>();
+            for (Penalty penalty : groupedPenalties) {
+                penaltyDTOs.add(new PenaltyDTO(penalty.getId(), penalty.getPenaltyRule().getPenalty(), absentReason, penalty.getPenaltyRule().getNotes()));
+            }
+
             Integer total = penaltyDTOs.stream()
                     .mapToInt(PenaltyDTO::penalty)
                     .sum();
 
+            Penalty first = groupedPenalties.get(0);
             PenaltyResponseDTO responseDTO = new PenaltyResponseDTO(
-                    tuple._1(),
-                    tuple._2(),
+                    first.getSchedule().getScheduleDate(),
+                    first.getUser().getName(),
                     penaltyDTOs,
                     total
             );
             penaltiesResponseDTOs.add(responseDTO);
         }
         return penaltiesResponseDTOs;
+    }
+
+    @Transactional(readOnly = true)
+    public List<AttendenceResponseDTO> getAllAttendences(Long userId) {
+        Users user = usersRepository.findById(userId).orElseThrow(UserNotFoundException::new);
+
+        List<Attendence> attendences = attendenceRepository.findByUsersIdAndDeleteAtIsNull(userId);
+
+        Map<Long, Integer> penaltyBySchedule = new HashMap<>();
+        for (Penalty assignedPenalty : penaltyRepository.findByUserId(userId)) {
+            Long scheduleId = assignedPenalty.getSchedule().getId();
+            Integer penalty = assignedPenalty.getPenaltyRule().getPenalty();
+            penaltyBySchedule.put(scheduleId, penaltyBySchedule.getOrDefault(scheduleId, 0) + penalty);
+        }
+
+        List<AttendenceResponseDTO> attendenceResponseDTOs = new ArrayList<>();
+
+        for (Attendence attendence : attendences) {
+            Schedule schedule = attendence.getSchedule();
+            Integer penalty = penaltyBySchedule.getOrDefault(schedule.getId(), 0);
+
+            attendenceResponseDTOs.add(
+                    new AttendenceResponseDTO(
+                            userId, user.getName(), schedule.getScheduleDate(), schedule.getTitle(),
+                            attendence.getAttendence(), attendence.getAbsentReason(), penalty
+                    )
+            );
+        }
+        return attendenceResponseDTOs;
     }
 
     @Transactional
@@ -115,14 +152,14 @@ public class AdminUserService {
     }
 
     @Transactional
-    public UserResponseDTO addUser(UserRequestDTO userRequestDTO) {
+    public UserResponseDTO addUser(SignupRequestDTO signupRequestDTO) {
         Users user = Users.builder()
-                .name(userRequestDTO.name())
-                .email(userRequestDTO.email())
-                .part(userRequestDTO.part())
-                .generation(userRequestDTO.generation())
-                .studentId(userRequestDTO.studentId())
-                .department(userRequestDTO.department())
+                .name(signupRequestDTO.name())
+                .email(signupRequestDTO.email())
+                .part(signupRequestDTO.part())
+                .generation(signupRequestDTO.generation())
+                .studentId(signupRequestDTO.studentId())
+                .department(signupRequestDTO.department())
                 .build();
 
         usersRepository.save(user);

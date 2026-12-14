@@ -1,5 +1,6 @@
 package apptive.attendence;
 
+import apptive.attendence.dto.request.SignupRequestDTO;
 import apptive.attendence.dto.request.UserRequestDTO;
 import apptive.attendence.dto.response.ProfileResponseDTO;
 import apptive.attendence.entity.Users;
@@ -47,15 +48,14 @@ public class AuthTest {
 
     @Test
     public void signupTest() {
-        UserRequestDTO requestDTO = new UserRequestDTO(
-                "123456788",
-                "가입자2",
-                "생명공학과",
+        SignupRequestDTO requestDTO = new SignupRequestDTO(
                 "asdfjkl@academy.ac.kr",
                 "2222",
+                "가입자2",
+                "생명공학과",
+                "123456788",
                 28,
                 "기획",
-                null,
                 null
         );
 
@@ -76,7 +76,6 @@ public class AuthTest {
                 "123456789",
                 "가입자",
                 "AI컴퓨터공학부",
-                "abcderdf@academy.ac.kr",
                 "1234",
                 28,
                 "프론트엔드",

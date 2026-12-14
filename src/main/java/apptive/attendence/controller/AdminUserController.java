@@ -1,6 +1,7 @@
 package apptive.attendence.controller;
 
 import apptive.attendence.dto.request.PenaltyRequestDTO;
+import apptive.attendence.dto.response.AttendenceResponseDTO;
 import apptive.attendence.dto.response.PenaltyResponseDTO;
 import apptive.attendence.dto.response.UserResponseDTO;
 import apptive.attendence.service.AdminUserService;
@@ -20,6 +21,12 @@ public class AdminUserController {
     public ResponseEntity<List<UserResponseDTO>> getAllUsers() {
         List<UserResponseDTO> allUsers = adminUserService.getAllUsers();
         return ResponseEntity.ok(allUsers);
+    }
+
+    @GetMapping("/{userId}/attendencies")
+    public ResponseEntity<List<AttendenceResponseDTO>> getAttendences(@PathVariable Long userId) {
+        List<AttendenceResponseDTO> eachUserAttends = adminUserService.getAllAttendences(userId);
+        return ResponseEntity.ok(eachUserAttends);
     }
 
     @GetMapping("/penalties")

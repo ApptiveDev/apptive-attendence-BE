@@ -58,7 +58,6 @@ public class Users {
         this.studentId = userRequest.studentId();
         this.name = userRequest.name();
         this.department = userRequest.department();
-        this.email = userRequest.email();
         this.generation = userRequest.generation();
         this.part = userRequest.part();
         this.profilePhotoURL = userRequest.profilePhotoURL();

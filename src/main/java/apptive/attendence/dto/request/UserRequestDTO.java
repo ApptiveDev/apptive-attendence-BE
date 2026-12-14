@@ -7,7 +7,6 @@ public record UserRequestDTO (
         String studentId,
         String name,
         String department,
-        String email,
         String password,
         Integer generation,
         String part,

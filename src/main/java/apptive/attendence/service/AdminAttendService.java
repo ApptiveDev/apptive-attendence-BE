@@ -1,6 +1,14 @@
 package apptive.attendence.service;
 
+import apptive.attendence.dto.request.UpdateAttendenceDTO;
+import apptive.attendence.dto.response.AdminUpdateAttendenceResponseDTO;
+import apptive.attendence.dto.response.AttendenceResponseDTO;
+import apptive.attendence.dto.service.UpdateAttendDTO;
+import apptive.attendence.entity.Attendence;
 import apptive.attendence.entity.Code;
+import apptive.attendence.entity.Penalty;
+import apptive.attendence.entity.Schedule;
+import apptive.attendence.entity.Users;
 import apptive.attendence.repository.AttendenceRepository;
 import apptive.attendence.repository.CodeRepository;
 import apptive.attendence.repository.PenaltyRepository;
@@ -8,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.Delete;
@@ -29,6 +38,7 @@ public class AdminAttendService {
     private final PenaltyRepository penaltyRepository;
     private final TransactionTemplate transactionTemplate;
 
+    private final R2Service r2Service;
     private final S3Client r2Client;
 
     @Value("${R2_BUCKET_NAME}")
@@ -46,6 +56,48 @@ public class AdminAttendService {
                         .build();
         codeRepository.save(code);
         return uuidCode;
+    }
+
+    @Transactional
+    public AdminUpdateAttendenceResponseDTO updateAttendence(Long attendenceId, UpdateAttendenceDTO attendenceDTO) {
+        Attendence attendence = attendenceRepository.findById(attendenceId);
+        String evidenceKey = null;
+        String presignedURL = null;
+
+        if (attendenceDTO.document() != null) {
+            evidenceKey = r2Service.createObjectKey(attendenceId, attendenceDTO.document().fileName());
+            presignedURL = r2Service.generatePutPresignedURL(evidenceKey, attendenceDTO.document().contentType()).toString();
+        }
+
+        UpdateAttendDTO updateAttendDTO = new UpdateAttendDTO(
+                attendenceDTO.attend(),
+                attendenceDTO.reason(),
+                evidenceKey
+        );
+
+        attendence.updateAttendence(updateAttendDTO);
+        attendenceRepository.save(attendence);
+
+        Users user = attendence.getUsers();
+        Schedule schedule = attendence.getSchedule();
+        Integer penalty = 0;
+
+        Penalty assignedPenalty = penaltyRepository.findByUserIdAndScheduleId(user.getId(), schedule.getId());
+        if (assignedPenalty != null) {
+            penalty = assignedPenalty.getPenaltyRule().getPenalty();
+        }
+
+        AttendenceResponseDTO attendenceResponseDTO = new AttendenceResponseDTO(
+                user.getId(),
+                user.getName(),
+                schedule.getScheduleDate(),
+                schedule.getTitle(),
+                attendence.getAttendence(),
+                attendence.getAbsentReason(),
+                penalty
+        );
+
+        return new AdminUpdateAttendenceResponseDTO(attendenceResponseDTO, presignedURL);
     }
 
     public String resetAttendence() {
