@@ -19,6 +19,9 @@ public interface AttendenceRepository extends JpaRepository<Attendence, Integer>
     @Query("select a.evidenceKey from Attendence a where a.deleteAt is null and a.evidenceKey is not null")
     public List<String> findEvidenceKeysToReset();
 
+    @Query("select distinct a from Attendence a join Penalty p on a.users = p.user and a.schedule = p.schedule where a.deleteAt is null")
+    public List<Attendence> findWithPenalty();
+
     @Modifying(clearAutomatically = true)
     @Query("update Attendence a set a.deleteAt = current timestamp where a.deleteAt is null")
     public int updateDeleteAt();

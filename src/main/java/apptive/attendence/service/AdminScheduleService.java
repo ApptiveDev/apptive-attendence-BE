@@ -19,7 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @Slf4j
@@ -66,6 +68,13 @@ public class AdminScheduleService {
     public TotalUserDTO getTotalAttendence(Long scheduleId) {
         List<Users> users = usersRepository.findAll();
 
+        Set<Long> presentUserIds = new HashSet<>();
+        for (Attendence attendence : attendenceRepository.findByScheduleIdAndDeleteAtIsNull(scheduleId)) {
+            if (attendence.getAttendence() == AttendStatus.PRESENT) {
+                presentUserIds.add(attendence.getUsers().getId());
+            }
+        }
+
         List<SimpleUserDTO> attendees = new ArrayList<>();
         List<SimpleUserDTO> nonAttendees = new ArrayList<>();
 
@@ -76,8 +85,7 @@ public class AdminScheduleService {
                     userId, user.getName()
             );
 
-            Attendence current = attendenceRepository.findByUsersIdAndScheduleIdAndDeleteAtIsNull(userId, scheduleId);
-            if (current != null && current.getAttendence() == AttendStatus.PRESENT) {
+            if (presentUserIds.contains(userId)) {
                 attendees.add(simpleUserDTO);
             } else {
                 nonAttendees.add(simpleUserDTO);
