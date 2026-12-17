@@ -18,11 +18,6 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(
-        indexes = {
-                @Index(name="email_index", columnList = "email", unique = true)
-        }
-)
 public class Users {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
