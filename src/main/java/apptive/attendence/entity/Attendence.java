@@ -17,6 +17,11 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Table(
+        indexes = {
+            @Index(name = "attendence_id_index", columnList = "id", unique = true)
+        }
+)
 public class Attendence {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
