@@ -97,9 +97,9 @@ public class AttendService {
         return new PresignedURLDTO(presignedURL.toString());
     }
 
-    public String uploadNotAttendenceReason(NotAttendenceRequestDTO notAttendenceRequestDTO) {
+    public String uploadNotAttendenceReason(NotAttendenceRequestDTO notAttendenceRequestDTO, String userEmail) {
         Schedule schedule = scheduleRepository.findById(notAttendenceRequestDTO.scheduleId()).orElseThrow(ScheduleNotFoundException::new);
-        Users user = usersRepository.findById(notAttendenceRequestDTO.userId()).orElseThrow(UserNotFoundException::new);
+        Users user = usersRepository.findByEmail(userEmail).orElseThrow(UserNotFoundException::new);
 
         Attendence attendence = Attendence.builder()
                 .absentReason(notAttendenceRequestDTO.reason())

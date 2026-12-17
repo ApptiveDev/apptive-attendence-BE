@@ -41,8 +41,9 @@ public class AttendController {
     }
 
     @PostMapping("/absent/reason")
-    public ResponseEntity<String> absentReason(@RequestBody NotAttendenceRequestDTO requestDTO) {
-        String result = attendService.uploadNotAttendenceReason(requestDTO);
+    public ResponseEntity<String> absentReason(@RequestBody NotAttendenceRequestDTO requestDTO, @AuthenticationPrincipal UserInfoDetail user) {
+        String userEmail = user.getUsername();
+        String result = attendService.uploadNotAttendenceReason(requestDTO, userEmail);
         return ResponseEntity.ok(result);
     }
 
