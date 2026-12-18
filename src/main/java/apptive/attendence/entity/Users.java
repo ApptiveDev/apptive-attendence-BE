@@ -2,10 +2,7 @@ package apptive.attendence.entity;
 
 import apptive.attendence.dto.request.UserRequestDTO;
 import apptive.attendence.dto.response.UserResponseDTO;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
@@ -34,6 +31,7 @@ public class Users {
     private String department;
 
     @Email
+    @Column(unique=true)
     private String email;
 
     private String password;

@@ -119,12 +119,11 @@ public class AttendTest {
     @Test
     public void updateNotAttend() {
         NotAttendenceRequestDTO notAttend = new NotAttendenceRequestDTO(
-                userId,
                 scheduleId,
                 "개인 사유"
         );
 
-        String res = attendService.uploadNotAttendenceReason(notAttend);
+        String res = attendService.uploadNotAttendenceReason(notAttend, userEmail);
 
         Assertions.assertEquals("사유 제출 확인", res);
     }
