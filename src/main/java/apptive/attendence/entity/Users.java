@@ -42,7 +42,8 @@ public class Users {
 
     private String profilePhotoURL;
 
-    private Roles role;
+    @Builder.Default
+    private Roles role = Roles.USER;
 
     private String team;
 
@@ -60,5 +61,9 @@ public class Users {
         this.part = userRequest.part();
         this.profilePhotoURL = userRequest.profilePhotoURL();
         this.team = userRequest.team();
+    }
+
+    public void updateRole(Roles role) {
+        this.role = role;
     }
 }
