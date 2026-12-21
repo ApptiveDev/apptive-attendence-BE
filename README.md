@@ -96,12 +96,19 @@ docker compose -f docker-compose.dev.yml up -d --build
 
 ### 관리자 계정 만들기
 
-회원가입 API는 권한을 지정하지 않으므로, 관리자 계정은 가입 후 DB에서 직접 권한을 변경해야 합니다.
-`role` 컬럼은 enum 순서값으로 저장됩니다. (`0` = USER, `1` = ADMIN)
+관리자 계정은 .env에 ADMIN_EMAIL과 ADMIN_PASSWORD를 기록하면 최초 관리자가 생성됩니다.
+관리자로 임명된 회원은 다른 회원의 역할을 USER/ADMIN으로 변경하여 관리자로 지정할 수도 있고, 관리자 권한을 해제할 수도 있습니다.
 
-```sql
-UPDATE users SET role = 1 WHERE email = 'admin@example.com';
+역할 지정 변경은 다음과 같은 요청을 통해서 이루어집니다.
+
 ```
+PATCH /api/admin/users/{userId}/role
+```
+
+```json
+{ "role": "ADMIN" }
+```
+
 
 ## 인증
 
@@ -124,7 +131,7 @@ curl -b cookie.txt http://localhost:8080/api/profile
 
 ## API
 
-- 별도 표기가 없으면 요청/응답 본문은 JSON입니다.
+- 요청/응답 본문은 기본적으로 JSON입니다.
 - 날짜는 `yyyy-MM-dd`, 시간은 `HH:mm:ss` 형식입니다.
 - 출결 상태(`AttendStatus`): `PRESENT`(출석), `PERMITTED_ABSENT`(사유 결석), `NON_PERMITTED_ABSENT`(무단 결석)
 
