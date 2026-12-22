@@ -117,26 +117,6 @@ Spring Security 폼 로그인 + 세션(`JSESSIONID` 쿠키) 방식입니다.
 CSRF 보호가 적용되어 있어 `POST`, `PUT`, `PATCH`, `DELETE` 요청에는 `XSRF-TOKEN` 쿠키 값을 `X-XSRF-TOKEN` 헤더에 담아 보내야 합니다. (로그인, 회원가입 포함, 누락 시 거부)
 `XSRF-TOKEN` 쿠키는 아무 `GET` 요청이나 보내면 발급되며, 로그인하면 값이 바뀌므로 요청할 때마다 쿠키에서 읽어야 합니다.
 
-```bash
-# CSRF 토큰 발급
-curl -s -o /dev/null -c cookie.txt http://localhost:8080/login
-TOKEN=$(awk '$6 == "XSRF-TOKEN" {print $7}' cookie.txt)
-
-# 로그인 (username에 이메일을 넣습니다)
-curl -i -b cookie.txt -c cookie.txt -X POST http://localhost:8080/login \
-  -H "X-XSRF-TOKEN: $TOKEN" \
-  -d "username=user@example.com" -d "password=password"
-
-# 이후 조회 요청은 쿠키를 함께 보냅니다
-curl -b cookie.txt -c cookie.txt http://localhost:8080/api/profile
-
-# 변경 요청은 바뀐 CSRF 토큰을 다시 읽어 헤더에 담습니다
-TOKEN=$(awk '$6 == "XSRF-TOKEN" {print $7}' cookie.txt)
-curl -b cookie.txt -X POST http://localhost:8080/api/1/check \
-  -H "X-XSRF-TOKEN: $TOKEN" -H "Content-Type: application/json" \
-  -d '{ "code": "1234" }'
-```
-
 | 경로 | 접근 권한 |
 | --- | --- |
 | `POST /login`, `POST /api/signup`, Swagger 관련 경로 | 누구나 |
