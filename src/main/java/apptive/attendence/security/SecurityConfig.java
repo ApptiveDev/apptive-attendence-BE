@@ -8,10 +8,11 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class SecurityConfig {
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf.spa())
                 .authorizeHttpRequests(authorizeRequests ->authorizeRequests
                         .requestMatchers("/login", "/error", "/api/signup").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

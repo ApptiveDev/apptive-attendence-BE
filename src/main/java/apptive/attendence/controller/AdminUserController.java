@@ -1,6 +1,7 @@
 package apptive.attendence.controller;
 
 import apptive.attendence.dto.request.PenaltyRequestDTO;
+import apptive.attendence.dto.request.RoleRequestDTO;
 import apptive.attendence.dto.response.AttendenceResponseDTO;
 import apptive.attendence.dto.response.PenaltyResponseDTO;
 import apptive.attendence.dto.response.UserResponseDTO;
@@ -21,6 +22,12 @@ public class AdminUserController {
     public ResponseEntity<List<UserResponseDTO>> getAllUsers() {
         List<UserResponseDTO> allUsers = adminUserService.getAllUsers();
         return ResponseEntity.ok(allUsers);
+    }
+
+    @PatchMapping("/users/{userId}/role")
+    public ResponseEntity<UserResponseDTO> updateRole(@PathVariable Long userId, @RequestBody RoleRequestDTO roleRequestDTO) {
+        UserResponseDTO updatedUser = adminUserService.updateRole(userId, roleRequestDTO);
+        return ResponseEntity.ok(updatedUser);
     }
 
     @GetMapping("/{userId}/attendencies")

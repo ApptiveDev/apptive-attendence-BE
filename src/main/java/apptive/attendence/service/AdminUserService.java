@@ -1,6 +1,7 @@
 package apptive.attendence.service;
 
 import apptive.attendence.dto.request.PenaltyRequestDTO;
+import apptive.attendence.dto.request.RoleRequestDTO;
 import apptive.attendence.dto.request.SignupRequestDTO;
 import apptive.attendence.dto.request.UserRequestDTO;
 import apptive.attendence.dto.response.AttendenceResponseDTO;
@@ -15,8 +16,10 @@ import apptive.attendence.exception.UserNotFoundException;
 import apptive.attendence.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -163,6 +166,22 @@ public class AdminUserService {
                 .build();
 
         usersRepository.save(user);
+        return UserResponseDTO.from(user);
+    }
+
+    @Transactional
+    public UserResponseDTO updateRole(Long userId, RoleRequestDTO roleRequestDTO) {
+        if (roleRequestDTO.role() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "변경할 권한을 입력해주세요.");
+        }
+
+        Users user = usersRepository.findById(userId).orElse(null);
+
+        if (user == null) {
+            throw new UserNotFoundException();
+        }
+
+        user.updateRole(roleRequestDTO.role());
         return UserResponseDTO.from(user);
     }
 
