@@ -112,6 +112,13 @@ public class AdminUserTest {
         attendence2Id = attendence2.getId();
     }
 
+    @AfterAll
+    public void tearDown() {
+        attendenceRepository.deleteAll();
+        scheduleRepository.deleteAll();
+        usersRepository.deleteAll();
+    }
+
     @Test
     public void allUsersGetTest() {
         List<UserResponseDTO> allUsers = adminUserService.getAllUsers();
