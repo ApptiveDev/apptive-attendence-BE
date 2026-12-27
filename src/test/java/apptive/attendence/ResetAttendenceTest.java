@@ -101,7 +101,7 @@ public class ResetAttendenceTest {
         attendenceRepository.save(attendence2);
 
         AbsentDocumentRequestDTO requestDTO = new AbsentDocumentRequestDTO("파일이름.jpg", "image/jpeg");
-        attendService.uploadAbsentProveDocument(attendence2.getId(), requestDTO);
+        attendService.uploadAbsentProveDocument(attendence2.getId(), requestDTO, user2.getEmail());
     }
 
     @Test

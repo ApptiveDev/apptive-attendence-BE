@@ -29,14 +29,16 @@ public class AttendController {
     }
 
     @PatchMapping("/absent/{absentId}/document")
-    public ResponseEntity<PresignedURLDTO> absentProve(@PathVariable Long absentId, @RequestBody AbsentDocumentRequestDTO request) {
-        PresignedURLDTO presignedURL = attendService.uploadAbsentProveDocument(absentId, request);
+    public ResponseEntity<PresignedURLDTO> absentProve(@PathVariable Long absentId, @RequestBody AbsentDocumentRequestDTO request, @AuthenticationPrincipal UserInfoDetail user) {
+        String userEmail = user.getUsername();
+        PresignedURLDTO presignedURL = attendService.uploadAbsentProveDocument(absentId, request, userEmail);
         return ResponseEntity.ok(presignedURL);
     }
 
     @GetMapping("/absent/{absentId}/document")
-    public ResponseEntity<PresignedURLDTO> getAbsentProve(@PathVariable Long absentId) {
-        PresignedURLDTO presignedURL = attendService.getAbsentProveDocument(absentId);
+    public ResponseEntity<PresignedURLDTO> getAbsentProve(@PathVariable Long absentId, @AuthenticationPrincipal UserInfoDetail user) {
+        String userEmail = user.getUsername();
+        PresignedURLDTO presignedURL = attendService.getAbsentProveDocument(absentId, userEmail);
         return ResponseEntity.ok(presignedURL);
     }
 

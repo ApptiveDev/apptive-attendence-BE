@@ -9,6 +9,7 @@ import apptive.attendence.entity.Attendence;
 import apptive.attendence.entity.Roles;
 import apptive.attendence.entity.Schedule;
 import apptive.attendence.entity.Users;
+import apptive.attendence.exception.AttendenceNotFoundException;
 import apptive.attendence.repository.AttendenceRepository;
 import apptive.attendence.repository.ScheduleRepository;
 import apptive.attendence.repository.UsersRepository;
@@ -45,6 +46,8 @@ public class AttendTest {
 
     private long userId;
     private String userEmail;
+    private String otherEmail;
+    private String adminEmail;
     private long scheduleId;
     private long documentRequestId;
 
@@ -61,6 +64,27 @@ public class AttendTest {
         usersRepository.save(user);
         userId = user.getId();
         userEmail = user.getEmail();
+
+        Users other = Users.builder()
+                .name("다른부원")
+                .email("other@academy.ac.kr")
+                .role(Roles.USER)
+                .part("백엔드")
+                .department("컴퓨터공학과")
+                .build();
+
+        Users admin = Users.builder()
+                .name("관리자")
+                .email("attend-admin@academy.ac.kr")
+                .role(Roles.ADMIN)
+                .part("백엔드")
+                .department("컴퓨터공학과")
+                .build();
+
+        usersRepository.save(other);
+        usersRepository.save(admin);
+        otherEmail = other.getEmail();
+        adminEmail = admin.getEmail();
 
         Schedule schedule = Schedule.builder()
                 .title("기존 일정")
@@ -106,14 +130,15 @@ public class AttendTest {
                 .attendence(AttendStatus.NON_PERMITTED_ABSENT)
                 .build());
 
-        attendenceRepository.save(Attendence.builder()
+        Attendence attendence3 = Attendence.builder()
                 .users(user)
                 .schedule(schedule3)
                 .attendence(AttendStatus.PERMITTED_ABSENT)
                 .absentReason("병원")
-                .build());
+                .build();
 
-        documentRequestId = schedule3.getId();
+        attendenceRepository.save(attendence3);
+        documentRequestId = attendence3.getId();
     }
 
     @Test
@@ -139,9 +164,30 @@ public class AttendTest {
     @Test
     public void uploadNotAttendFile() {
         AbsentDocumentRequestDTO request = new AbsentDocumentRequestDTO("test.pdf", "application/pdf");
-        PresignedURLDTO presignedURLDTO = attendService.uploadAbsentProveDocument(documentRequestId, request);
+        PresignedURLDTO presignedURLDTO = attendService.uploadAbsentProveDocument(documentRequestId, request, userEmail);
 
         Assertions.assertNotNull(presignedURLDTO);
         System.out.println(presignedURLDTO.presignedURL());
+    }
+
+    @Test
+    public void uploadOtherUserFile() {
+        AbsentDocumentRequestDTO request = new AbsentDocumentRequestDTO("test.pdf", "application/pdf");
+
+        Assertions.assertThrows(AttendenceNotFoundException.class,
+                () -> attendService.uploadAbsentProveDocument(documentRequestId, request, otherEmail));
+        Assertions.assertThrows(AttendenceNotFoundException.class,
+                () -> attendService.uploadAbsentProveDocument(documentRequestId, request, adminEmail));
+    }
+
+    @Test
+    public void getAbsentFile() {
+        AbsentDocumentRequestDTO request = new AbsentDocumentRequestDTO("test.pdf", "application/pdf");
+        attendService.uploadAbsentProveDocument(documentRequestId, request, userEmail);
+
+        Assertions.assertNotNull(attendService.getAbsentProveDocument(documentRequestId, userEmail));
+        Assertions.assertNotNull(attendService.getAbsentProveDocument(documentRequestId, adminEmail));
+        Assertions.assertThrows(AttendenceNotFoundException.class,
+                () -> attendService.getAbsentProveDocument(documentRequestId, otherEmail));
     }
 }
