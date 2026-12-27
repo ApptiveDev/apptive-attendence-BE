@@ -163,18 +163,24 @@ public class AttendService {
     @Transactional
     public void checkAttendence(Long scheduleId) {
         Schedule schedule = scheduleRepository.findById(scheduleId).orElse(null);
-        if (schedule == null) {
+        if (schedule == null || schedule.getScheduleDate() == null || schedule.getEndTime() == null) {
             return;
         }
 
+        LocalDateTime endAt = LocalDateTime.of(schedule.getScheduleDate(), schedule.getEndTime());
+
         Set<Long> respondedUserIds = new HashSet<>();
-        for (Attendence attendence : attendenceRepository.findByScheduleIdAndDeleteAtIsNull(schedule.getId())) {
+        for (Attendence attendence : attendenceRepository.findByScheduleId(schedule.getId())) {
             respondedUserIds.add(attendence.getUsers().getId());
         }
 
         List<Attendence> absents = new ArrayList<>();
         for (Users user : usersRepository.findAll()) {
             if (respondedUserIds.contains(user.getId())) {
+                continue;
+            }
+
+            if (user.getRegistrationDate() != null && user.getRegistrationDate().isAfter(endAt)) {
                 continue;
             }
 
