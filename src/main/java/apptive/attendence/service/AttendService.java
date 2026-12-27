@@ -108,6 +108,10 @@ public class AttendService {
     }
 
     public String uploadNotAttendenceReason(NotAttendenceRequestDTO notAttendenceRequestDTO, String userEmail) {
+        if (notAttendenceRequestDTO.reason() == null || notAttendenceRequestDTO.reason().isBlank()) {
+            return "불참 사유를 입력해주세요";
+        }
+
         Schedule schedule = scheduleRepository.findById(notAttendenceRequestDTO.scheduleId()).orElseThrow(ScheduleNotFoundException::new);
         Users user = usersRepository.findByEmail(userEmail).orElseThrow(UserNotFoundException::new);
 
