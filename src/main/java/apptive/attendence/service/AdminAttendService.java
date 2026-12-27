@@ -46,12 +46,13 @@ public class AdminAttendService {
 
     private final Integer duration = 60*10;
 
-    public String createCode() {
+    public String createCode(Long scheduleId) {
         String uuid = UUID.randomUUID().toString().replaceAll("[^0-9]", "");
         String uuidCode = uuid.substring(0,4);
 
         Code code = Code.builder()
                 .code(uuidCode)
+                .scheduleId(scheduleId)
                 .duration(duration)
                         .build();
         codeRepository.save(code);

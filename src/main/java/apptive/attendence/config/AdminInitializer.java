@@ -19,10 +19,10 @@ public class AdminInitializer implements ApplicationRunner {
     private final UsersRepository usersRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${ADMIN_EMAIL:}")
+    @Value("${ADMIN_EMAIL}")
     private String adminEmail;
 
-    @Value("${ADMIN_PASSWORD:}")
+    @Value("${ADMIN_PASSWORD}")
     private String adminPassword;
 
     @Override

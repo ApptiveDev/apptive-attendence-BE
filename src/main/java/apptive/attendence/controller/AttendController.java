@@ -22,7 +22,7 @@ public class AttendController {
     private final AttendService attendService;
 
     @PostMapping("/{scheduleId}/check")
-    public ResponseEntity<String> checkAttendance(@RequestBody CodeDTO code, Long scheduleId, @AuthenticationPrincipal UserInfoDetail user) {
+    public ResponseEntity<String> checkAttendance(@RequestBody CodeDTO code, @PathVariable("scheduleId") Long scheduleId, @AuthenticationPrincipal UserInfoDetail user) {
         String userEmail = user.getUsername();
         String answer = attendService.checkCode(code, scheduleId, userEmail);
         return ResponseEntity.ok(answer);

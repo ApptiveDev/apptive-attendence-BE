@@ -14,9 +14,9 @@ public class AdminAttendController {
 
     private final AdminAttendService adminAttendService;
 
-    @GetMapping("/create-code")
-    public ResponseEntity<String> createCode() {
-        String code = adminAttendService.createCode();
+    @GetMapping("/{scheduleId}/create-code")
+    public ResponseEntity<String> createCode(@PathVariable("scheduleId") Long scheduleId) {
+        String code = adminAttendService.createCode(scheduleId);
         return ResponseEntity.ok(code);
     }
 

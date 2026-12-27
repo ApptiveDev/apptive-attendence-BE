@@ -24,7 +24,10 @@ public class Code {
 
     private String code;
 
-    private Integer duration;
+    private Long scheduleId;
+
+    @Builder.Default
+    private Integer duration = 600;
 
     @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();

@@ -48,8 +48,12 @@ public class AttendService {
 
         if (LocalDateTime.now().isAfter(expire)) {
             return "이미 만료된 코드입니다";
+        } else if (!scheduleId.equals(lastCode.getScheduleId())) {
+            return "해당 일정의 출석 코드가 아닙니다";
         } else if (!lastCode.getCode().equals(codeDTO.code())) {
             return "제시된 코드와 다릅니다";
+        } else if (attendenceRepository.findByUsersIdAndScheduleIdAndDeleteAtIsNull(user.getId(), scheduleId) != null) {
+            return "이미 출석 처리된 일정입니다";
         } else {
             Schedule schedule = scheduleRepository.findById(scheduleId).orElseThrow(
                     ScheduleNotFoundException::new

@@ -65,14 +65,14 @@ public class CodeTest {
 
     @Test
     public void test() {
-        String code = adminAttendService.createCode();
+        String code = adminAttendService.createCode(scheduleId);
         System.out.println(code);
         Assertions.assertNotNull(code);
     }
 
     @Test
     public void test2() {
-        String code = adminAttendService.createCode();
+        String code = adminAttendService.createCode(scheduleId);
 
         CodeDTO codeDTO = new CodeDTO(code);
 
@@ -84,7 +84,7 @@ public class CodeTest {
 
     @Test
     public void test3() {
-        String code = adminAttendService.createCode();
+        String code = adminAttendService.createCode(scheduleId);
 
         CodeDTO codeDTO = new CodeDTO("1111");
 
