@@ -6,11 +6,13 @@ import apptive.attendence.exception.dto.ErrorType;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class ExceptionsHandler {
     @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResult handleException(UserNotFoundException ex){
         return new ErrorResult(
                 ErrorType.USER_NOT_FOUND,
@@ -20,6 +22,7 @@ public class ExceptionsHandler {
     }
 
     @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResult handleException(ScheduleNotFoundException ex) {
         return new ErrorResult(
                 ErrorType.SCHEDULE_NOT_FOUND,
@@ -29,6 +32,7 @@ public class ExceptionsHandler {
     }
 
     @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResult handleException(PenaltyNotFoundException ex){
         return new ErrorResult(
                 ErrorType.PENALTY_NOT_FOUND,
@@ -38,6 +42,7 @@ public class ExceptionsHandler {
     }
 
     @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResult handleException(PenaltyRuleNotFoundException ex) {
         return new ErrorResult(
                 ErrorType.PENALTY_RULE_NOT_FOUND,
@@ -47,6 +52,7 @@ public class ExceptionsHandler {
     }
 
     @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResult handleException(AttendenceNotFoundException ex) {
         return new ErrorResult(
                 ErrorType.ATTENDENCE_NOT_FOUND,
