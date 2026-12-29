@@ -9,6 +9,7 @@ import apptive.attendence.entity.Code;
 import apptive.attendence.entity.Penalty;
 import apptive.attendence.entity.Schedule;
 import apptive.attendence.entity.Users;
+import apptive.attendence.exception.AttendenceNotFoundException;
 import apptive.attendence.repository.AttendenceRepository;
 import apptive.attendence.repository.CodeRepository;
 import apptive.attendence.repository.PenaltyRepository;
@@ -61,7 +62,7 @@ public class AdminAttendService {
 
     @Transactional
     public AdminUpdateAttendenceResponseDTO updateAttendence(Long attendenceId, UpdateAttendenceDTO attendenceDTO) {
-        Attendence attendence = attendenceRepository.findById(attendenceId);
+        Attendence attendence = attendenceRepository.findById(attendenceId).orElseThrow(AttendenceNotFoundException::new);
         String evidenceKey = null;
         String presignedURL = null;
 

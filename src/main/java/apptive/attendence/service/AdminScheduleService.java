@@ -8,6 +8,7 @@ import apptive.attendence.entity.AttendStatus;
 import apptive.attendence.entity.Attendence;
 import apptive.attendence.entity.Schedule;
 import apptive.attendence.entity.Users;
+import apptive.attendence.exception.ScheduleNotFoundException;
 import apptive.attendence.repository.AttendenceRepository;
 import apptive.attendence.repository.ScheduleRepository;
 import apptive.attendence.repository.UsersRepository;
@@ -50,7 +51,7 @@ public class AdminScheduleService {
 
     @Transactional
     public ScheduleResponseDTO update(ScheduleRequestDTO scheduleRequestDTO, Long id) {
-        Schedule oldSchedule = scheduleRepository.findById(id).orElse(null);
+        Schedule oldSchedule = scheduleRepository.findById(id).orElseThrow(ScheduleNotFoundException::new);
 
         oldSchedule.updateScheduleInfo(scheduleRequestDTO);
         scheduleRepository.save(oldSchedule);
