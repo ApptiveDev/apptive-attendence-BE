@@ -6,4 +6,5 @@ public enum ErrorType {
     PENALTY_NOT_FOUND,
     PENALTY_RULE_NOT_FOUND,
     ATTENDENCE_NOT_FOUND,
+    DUPLICATE_EMAIL,
 }

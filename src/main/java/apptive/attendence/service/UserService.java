@@ -5,6 +5,7 @@ import apptive.attendence.dto.request.UserRequestDTO;
 import apptive.attendence.dto.response.ProfileResponseDTO;
 import apptive.attendence.dto.response.UserResponseDTO;
 import apptive.attendence.entity.Users;
+import apptive.attendence.exception.DuplicateEmailException;
 import apptive.attendence.exception.UserNotFoundException;
 import apptive.attendence.repository.UsersRepository;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,10 @@ public class UserService {
 
     @Transactional
     public void signup(SignupRequestDTO signupRequestDTO) {
+        if (usersRepository.findByEmail(signupRequestDTO.email()).isPresent()) {
+            throw new DuplicateEmailException();
+        }
+
         Users newUser = Users.builder()
                 .name(signupRequestDTO.name())
                 .email(signupRequestDTO.email())

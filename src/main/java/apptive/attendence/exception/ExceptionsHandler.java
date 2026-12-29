@@ -60,4 +60,14 @@ public class ExceptionsHandler {
                 "출석 데이터가 존재하지 않습니다"
         );
     }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResult handleException(DuplicateEmailException ex) {
+        return new ErrorResult(
+                ErrorType.DUPLICATE_EMAIL,
+                409,
+                "이미 가입된 이메일입니다"
+        );
+    }
 }
