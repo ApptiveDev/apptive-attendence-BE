@@ -5,6 +5,7 @@ import apptive.attendence.dto.request.CodeDTO;
 import apptive.attendence.dto.request.NotAttendenceRequestDTO;
 import apptive.attendence.dto.response.AttendenceResponseDTO;
 import apptive.attendence.dto.response.PresignedURLDTO;
+import apptive.attendence.dto.service.UpdateAttendDTO;
 import apptive.attendence.entity.*;
 import apptive.attendence.exception.AttendenceNotFoundException;
 import apptive.attendence.exception.ScheduleNotFoundException;
@@ -70,10 +71,10 @@ public class AttendService {
         }
     }
 
-    public PresignedURLDTO uploadAbsentProveDocument(Long absentId, AbsentDocumentRequestDTO request) {
+    public PresignedURLDTO uploadAbsentProveDocument(Long absentId, AbsentDocumentRequestDTO request, String userEmail) {
         Attendence attendence = attendenceRepository.findByIdAndDeleteAtIsNull(absentId);
 
-        if (attendence == null) {
+        if (attendence == null || !attendence.getUsers().getEmail().equals(userEmail)) {
             throw new AttendenceNotFoundException();
         }
 
@@ -86,10 +87,15 @@ public class AttendService {
         return new PresignedURLDTO(presignedURL.toString());
     }
 
-    public PresignedURLDTO getAbsentProveDocument(Long absentId) {
+    public PresignedURLDTO getAbsentProveDocument(Long absentId, String userEmail) {
+        Users user = usersRepository.findByEmail(userEmail).orElseThrow(UserNotFoundException::new);
         Attendence attendence = attendenceRepository.findByIdAndDeleteAtIsNull(absentId);
 
         if (attendence == null) {
+            throw new AttendenceNotFoundException();
+        }
+
+        if (user.getRole() != Roles.ADMIN && !attendence.getUsers().getId().equals(user.getId())) {
             throw new AttendenceNotFoundException();
         }
 
@@ -102,15 +108,31 @@ public class AttendService {
     }
 
     public String uploadNotAttendenceReason(NotAttendenceRequestDTO notAttendenceRequestDTO, String userEmail) {
+        if (notAttendenceRequestDTO.reason() == null || notAttendenceRequestDTO.reason().isBlank()) {
+            return "불참 사유를 입력해주세요";
+        }
+
         Schedule schedule = scheduleRepository.findById(notAttendenceRequestDTO.scheduleId()).orElseThrow(ScheduleNotFoundException::new);
         Users user = usersRepository.findByEmail(userEmail).orElseThrow(UserNotFoundException::new);
 
-        Attendence attendence = Attendence.builder()
-                .absentReason(notAttendenceRequestDTO.reason())
-                .users(user)
-                .schedule(schedule)
-                .attendence(AttendStatus.PERMITTED_ABSENT)
-                .build();
+        Attendence attendence = attendenceRepository.findByUsersIdAndScheduleIdAndDeleteAtIsNull(user.getId(), schedule.getId());
+
+        if (attendence != null && attendence.getAttendence() == AttendStatus.PRESENT) {
+            return "이미 출석 처리된 일정입니다";
+        } else if (attendence != null) {
+            attendence.updateAttendence(new UpdateAttendDTO(
+                    AttendStatus.PERMITTED_ABSENT,
+                    notAttendenceRequestDTO.reason(),
+                    attendence.getEvidenceKey()
+            ));
+        } else {
+            attendence = Attendence.builder()
+                    .absentReason(notAttendenceRequestDTO.reason())
+                    .users(user)
+                    .schedule(schedule)
+                    .attendence(AttendStatus.PERMITTED_ABSENT)
+                    .build();
+        }
 
         attendenceRepository.save(attendence);
         return "사유 제출 확인";
@@ -145,18 +167,24 @@ public class AttendService {
     @Transactional
     public void checkAttendence(Long scheduleId) {
         Schedule schedule = scheduleRepository.findById(scheduleId).orElse(null);
-        if (schedule == null) {
+        if (schedule == null || schedule.getScheduleDate() == null || schedule.getEndTime() == null) {
             return;
         }
 
+        LocalDateTime endAt = LocalDateTime.of(schedule.getScheduleDate(), schedule.getEndTime());
+
         Set<Long> respondedUserIds = new HashSet<>();
-        for (Attendence attendence : attendenceRepository.findByScheduleIdAndDeleteAtIsNull(schedule.getId())) {
+        for (Attendence attendence : attendenceRepository.findByScheduleId(schedule.getId())) {
             respondedUserIds.add(attendence.getUsers().getId());
         }
 
         List<Attendence> absents = new ArrayList<>();
         for (Users user : usersRepository.findAll()) {
             if (respondedUserIds.contains(user.getId())) {
+                continue;
+            }
+
+            if (user.getRegistrationDate() != null && user.getRegistrationDate().isAfter(endAt)) {
                 continue;
             }
 

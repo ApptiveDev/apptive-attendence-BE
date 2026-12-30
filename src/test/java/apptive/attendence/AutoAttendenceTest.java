@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,6 +57,7 @@ public class AutoAttendenceTest {
                 .email("alpha@academy.ac.kr")
                 .department("경영학과")
                 .part("기획")
+                .registrationDate(LocalDateTime.now().minusDays(1))
                 .build();
 
         usersRepository.save(user);

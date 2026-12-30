@@ -228,7 +228,7 @@ CSRF 보호가 적용되어 있어 `POST`, `PUT`, `PATCH`, `DELETE` 요청에는
 | Method | URL | 권한 | 설명 |
 | --- | --- | --- | --- |
 | POST | `/api/{scheduleId}/check` | 로그인 | 출석 코드로 출석 |
-| POST | `/api/absent/reason` | 로그인 | 불참 사유 제출 (`PERMITTED_ABSENT`로 기록) |
+| POST | `/api/absent/reason` | 로그인 | 불참 사유 제출 (`PERMITTED_ABSENT`로 기록, 이미 기록이 있으면 사유 갱신) |
 | PATCH | `/api/absent/{absentId}/document` | 로그인 | 증빙 서류 업로드용 Presigned URL 발급 |
 | GET | `/api/absent/{absentId}/document` | 로그인 | 증빙 서류 조회용 Presigned URL 발급 |
 | GET | `/api/attendence` | 로그인 | 내 출결 목록 |
@@ -247,6 +247,8 @@ CSRF 보호가 적용되어 있어 `POST`, `PUT`, `PATCH`, `DELETE` 요청에는
 | `출석에 성공하였습니다` | 출석 처리 완료 |
 | `제시된 코드와 다릅니다` | 코드 불일치 |
 | `이미 만료된 코드입니다` | 발급 후 10분 경과 |
+| `해당 일정의 출석 코드가 아닙니다` | 다른 일정용으로 발급된 코드 |
+| `이미 출석 처리된 일정입니다` | 해당 일정에 이미 출결 기록이 있음 |
 | `생성된 출석 코드가 없습니다` | 발급된 코드 없음 |
 
 >발급 후 10분이 지난 시각에 출석을 다시 받고자 할 경우 관리자가 코드를 재발급하여 출석을 등록하게 한다. 
@@ -261,6 +263,9 @@ CSRF 보호가 적용되어 있어 `POST`, `PUT`, `PATCH`, `DELETE` 요청에는
 ```
 
 응답: `"사유 제출 확인"`
+
+해당 일정에 기록이 이미 있으면 사유를 갱신하고 `PERMITTED_ABSENT`로 바꿉니다. 이미 출석(`PRESENT`)한 일정이면 `"이미 출석 처리된 일정입니다"`를 반환하고 변경하지 않습니다.
+`reason`이 비어 있으면 `"불참 사유를 입력해주세요"`를 반환하고 저장하지 않습니다.
 </details>
 
 <details>
@@ -309,7 +314,7 @@ CSRF 보호가 적용되어 있어 `POST`, `PUT`, `PATCH`, `DELETE` 요청에는
 
 | Method | URL | 설명 |
 | --- | --- | --- |
-| GET | `/api/admin/create-code` | 출석 코드 발급 (4자리 숫자, 10분 유효, 새로 발급하면 이전 코드는 무효) |
+| GET | `/api/admin/{scheduleId}/create-code` | 해당 일정의 출석 코드 발급 (4자리 숫자, 10분 유효, 새로 발급하면 이전 코드는 무효) |
 | PATCH | `/api/admin/{attendId}` | 출결 상태 수정 |
 | DELETE | `/api/admin/reset-attendence` | 출결 데이터 전체 초기화 |
 

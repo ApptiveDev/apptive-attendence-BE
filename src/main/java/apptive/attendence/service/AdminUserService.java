@@ -16,10 +16,15 @@ import apptive.attendence.exception.UserNotFoundException;
 import apptive.attendence.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.Delete;
+import software.amazon.awssdk.services.s3.model.DeleteObjectsRequest;
+import software.amazon.awssdk.services.s3.model.ObjectIdentifier;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -34,6 +39,10 @@ public class AdminUserService {
     private final ScheduleRepository scheduleRepository;
     private final PenaltyRuleRepository ruleRepository;
     private final AttendenceRepository attendenceRepository;
+    private final S3Client r2Client;
+
+    @Value("${R2_BUCKET_NAME}")
+    private String bucketName;
 
     private record AttendenceKey(Long userId, Long scheduleId) {}
 
@@ -192,6 +201,28 @@ public class AdminUserService {
 
     @Transactional
     public void deleteUser(long userId) {
-        usersRepository.deleteById(userId);
+        Users user = usersRepository.findById(userId).orElseThrow(UserNotFoundException::new);
+
+        List<ObjectIdentifier> keys = new ArrayList<>();
+        for (Attendence attendence : user.getAttendences()) {
+            if (attendence.getEvidenceKey() != null) {
+                keys.add(ObjectIdentifier.builder()
+                        .key(attendence.getEvidenceKey())
+                        .build());
+            }
+        }
+
+        usersRepository.delete(user);
+
+        if (keys.isEmpty()) {
+            return;
+        }
+
+        r2Client.deleteObjects(DeleteObjectsRequest.builder()
+                .bucket(bucketName)
+                .delete(Delete.builder()
+                        .objects(keys)
+                        .build())
+                .build());
     }
 }

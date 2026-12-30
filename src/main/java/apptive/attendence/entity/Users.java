@@ -12,6 +12,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -52,6 +54,14 @@ public class Users {
 
     @Builder.Default
     private LocalDateTime updateDate = LocalDateTime.now();
+
+    @OneToMany(mappedBy = "users", cascade = CascadeType.REMOVE)
+    @Builder.Default
+    private List<Attendence> attendences = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.REMOVE)
+    @Builder.Default
+    private List<Penalty> penalties = new ArrayList<>();
 
     public void updateUser(UserRequestDTO userRequest) {
         this.studentId = userRequest.studentId();
