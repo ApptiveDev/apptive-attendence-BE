@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UsersRepository extends JpaRepository<Users, Long> {
-    public Users findById(long id);
+    public Optional<Users> findById(long id);
     public Optional<Users> findByEmail(String email);
     public boolean existsByRole(Roles role);
 }
